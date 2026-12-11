@@ -1,8 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, BookOpen, MessageCircle, Phone, LifeBuoy, ArrowUpRight } from "lucide-react";
+import { Mail, MapPin, BookOpen, Phone, LifeBuoy } from "lucide-react";
 import { InstagramIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { isLive, nav, site } from "@/lib/site";
-import { MotifBorder, MotifField, TurtleMark, Watermark } from "@/components/ui/Motif";
+import { MotifBorder, MotifField, Watermark } from "@/components/ui/Motif";
 import { NewsletterForm } from "@/components/ui/Forms";
 
 const legal = [
@@ -24,25 +25,10 @@ export function Footer() {
       <MotifBorder className="text-terracotta" />
       <MotifField color="#f5ecdf" opacity={0.04} />
       <div className="relative mx-auto max-w-7xl px-5 pb-28 pt-20 sm:px-10 sm:pb-10">
-        {/* Closing line */}
-        <div className="flex flex-col justify-between gap-8 border-b border-line-inverse pb-14 md:flex-row md:items-end">
-          <p className="type-h2 max-w-2xl">
-            Begin with <span className="italic text-peach">fifteen quiet minutes.</span>
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/book?session=free-call" className="btn btn-primary">
-              Book a free call <ArrowUpRight size={17} aria-hidden />
-            </Link>
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-ghost text-sand">
-              <MessageCircle size={17} aria-hidden /> WhatsApp us
-            </a>
-          </div>
-        </div>
-
-        <div className="grid gap-12 pt-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.7fr_1.3fr_1.2fr]">
+        <div className="grid gap-12 pt-2 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.7fr_1.3fr_1.2fr]">
           <div>
-            <div className="flex items-center gap-3">
-              <TurtleMark size={42} className="text-sage" />
+            <div className="flex items-center gap-4">
+              <Image src="/brand/dincharyaa-logo-light.png" alt="Dincharyaa logo — meet yourself daily" width={96} height={104} className="h-auto w-[96px]" />
               <p className="font-display text-3xl font-semibold leading-none">
                 dincharyaa<span className="text-terracotta">.</span>
               </p>

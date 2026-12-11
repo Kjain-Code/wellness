@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { TurtleMark } from "@/components/ui/Motif";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 /** Set after the first client render so the very first page load is never covered. */
 let hasMounted = false;
@@ -33,7 +33,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
         className="pointer-events-none fixed inset-0 z-[65] grid place-items-center bg-indigo-deep"
       >
         <motion.div initial={{ opacity: 1, scale: 1 }} animate={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.35 }}>
-          <TurtleMark size={64} className="text-sage" />
+          <BrandMark size={84} />
         </motion.div>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.2 }}>

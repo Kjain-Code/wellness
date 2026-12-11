@@ -104,7 +104,7 @@ export function TurtleMark({ className = "", size = 40 }: { className?: string; 
 export function Watermark({ text, className = "", align = "end" }: { text: string; className?: string; align?: "end" | "middle" }) {
   return (
     <svg aria-hidden focusable="false" viewBox="0 0 1000 320" className={`pointer-events-none select-none overflow-visible ${className}`}>
-      <text x={align === "end" ? 1000 : 500} y="250" textAnchor={align} fontSize="300" fill="currentColor" style={{ fontFamily: "var(--font-tiro), 'Noto Serif Devanagari', serif" }}>
+      <text x={align === "end" ? 1000 : 500} y="250" textAnchor={align} fontSize="300" fill="currentColor" style={{ fontFamily: "var(--font-gotu), 'Noto Sans Devanagari', sans-serif" }}>
         {text}
       </text>
     </svg>

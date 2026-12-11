@@ -23,13 +23,17 @@ export function FitnessCompare() {
       const mm = gsap.matchMedia();
       mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: root.current, start: "top top", end: "+=2600", scrub: 1, pin: true },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "+=2600", scrub: 1, pin: true, invalidateOnRefresh: true },
         });
         gsap.utils.toArray<HTMLElement>(".pair").forEach((row) => {
           tl.fromTo(row.querySelector(".left"), { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 1 })
             .fromTo(row.querySelector(".thread"), { scaleX: 0 }, { scaleX: 1, duration: 0.8 }, "<0.4")
             .fromTo(row.querySelector(".right"), { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 1 }, "<0.4");
         });
+        // Gently scroll the content up while rows reveal, so the last row is always brought into view.
+        const inner = root.current?.querySelector<HTMLElement>(".compare-inner");
+        const shift = () => (inner ? Math.max(0, inner.offsetHeight + 190 - window.innerHeight) : 0);
+        if (inner) tl.to(inner, { y: () => -shift(), duration: tl.duration(), ease: "none" }, 0);
         tl.to(".compare-turtle", { left: "100%", duration: tl.duration(), ease: "none" }, 0);
       });
       mm.add("(max-width: 899px), (prefers-reduced-motion: reduce)", () => {
@@ -42,9 +46,9 @@ export function FitnessCompare() {
   );
 
   return (
-    <section ref={root} data-nav-theme="dark" className="relative flex min-h-screen items-center overflow-hidden bg-indigo-deep py-24 text-sand">
+    <section ref={root} data-nav-theme="dark" className="relative overflow-hidden bg-indigo-deep py-24 text-sand min-[900px]:h-screen min-[900px]:pb-0 min-[900px]:pt-32">
       <MotifField color="#f5ecdf" opacity={0.035} />
-      <div className="relative mx-auto w-full max-w-7xl px-6 sm:px-10">
+      <div className="compare-inner relative mx-auto w-full max-w-7xl px-6 sm:px-10">
         <div className="mb-14 max-w-3xl">
           <Eyebrow light>The case we&apos;re making</Eyebrow>
           <h2 className="type-h2">

@@ -7,23 +7,24 @@ import { faqCategories } from "@/lib/faqs";
 import { Faq } from "./Faq";
 
 /** FAQ grouped into categories, switchable with tabs (all panels stay in the DOM). */
-export function FaqTabs({ initial = "sessions" }: { initial?: string }) {
-  const [active, setActive] = useState(initial);
+export function FaqTabs({ initial, only }: { initial?: string; only?: string[] }) {
+  const cats = only ? faqCategories.filter((c) => only.includes(c.id)) : faqCategories;
+  const [active, setActive] = useState(initial ?? cats[0].id);
   const uid = useId();
-  const current = faqCategories.find((c) => c.id === active)?.id ?? faqCategories[0].id;
+  const current = cats.find((c) => c.id === active)?.id ?? cats[0].id;
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
-    const next = faqCategories[(i + (e.key === "ArrowRight" ? 1 : -1) + faqCategories.length) % faqCategories.length];
+    const next = cats[(i + (e.key === "ArrowRight" ? 1 : -1) + cats.length) % cats.length];
     setActive(next.id);
     document.getElementById(`${uid}-tab-${next.id}`)?.focus();
   };
 
   return (
     <div>
-      <div role="tablist" aria-label="Question topics" className="mb-8 flex flex-wrap gap-2">
-        {faqCategories.map((c, i) => {
+      <div role="tablist" aria-label="Question topics" className={clsx("mb-8 flex-wrap gap-2", cats.length > 1 ? "flex" : "hidden")}>
+        {cats.map((c, i) => {
           const on = c.id === current;
           return (
             <button
@@ -46,7 +47,7 @@ export function FaqTabs({ initial = "sessions" }: { initial?: string }) {
           );
         })}
       </div>
-      {faqCategories.map((c) => (
+      {cats.map((c) => (
         <div key={c.id} id={`${uid}-panel-${c.id}`} role="tabpanel" aria-labelledby={`${uid}-tab-${c.id}`} hidden={c.id !== current}>
           <p className="mb-6 flex items-baseline gap-3">
             <span className="font-hindi text-2xl text-terracotta-deep">{c.hindi}</span>

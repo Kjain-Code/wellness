@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { sessions, site } from "./site";
+import { isLive, sessions, site } from "./site";
 
 /**
  * Per-page metadata with canonical URL and matching Open Graph / Twitter
@@ -37,7 +37,9 @@ const abs = (path: string) => `${site.url}${path}`;
 
 export function organizationJsonLd() {
   const p = site.psychologist;
-  const sameAs = Object.values(site.social).filter((u) => u && u !== "#");
+  // LinkedIn is the founder's personal profile, so it belongs to the Person, not the Organization.
+  const sameAs = [site.social.instagram, site.social.medium].filter((u) => isLive(u));
+  const personSameAs = [site.social.linkedin].filter((u) => isLive(u));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -48,7 +50,7 @@ export function organizationJsonLd() {
         legalName: site.legalName,
         alternateName: `${site.name} Mind Wellness`,
         url: abs("/"),
-        logo: abs("/icon.svg"),
+        logo: abs("/brand/dincharyaa-logo.png"),
         image: abs("/opengraph-image.png"),
         description: site.description,
         telephone: site.contact.phone,
@@ -86,6 +88,7 @@ export function organizationJsonLd() {
         image: abs(p.photo),
         worksFor: { "@id": abs("/#organization") },
         knowsLanguage: ["English", "Hindi"],
+        ...(personSameAs.length ? { sameAs: personSameAs } : {}),
       },
       {
         "@type": "WebSite",

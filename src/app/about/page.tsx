@@ -1,13 +1,13 @@
 import { pageMetadata } from "@/lib/seo";
-import { BookHeart, Leaf, Users, Video, GraduationCap, ShieldCheck, Languages, Stethoscope } from "lucide-react";
-import { site } from "@/lib/site";
+import { BookHeart, Leaf, Users, Video } from "lucide-react";
+import { isLive, site } from "@/lib/site";
+import { LinkedinIcon } from "@/components/ui/BrandIcons";
 import { PageHero } from "@/components/ui/PageHero";
 import { PortraitFrame } from "@/components/ui/PortraitFrame";
 import { Eyebrow, MaskReveal, SplitReveal } from "@/components/ui/SplitReveal";
-import { CertificateGallery } from "@/components/ui/CertificateGallery";
-import { MotifField, TurtleMark } from "@/components/ui/Motif";
+import { Credentials } from "@/components/about/Credentials";
+import { TurtleMark } from "@/components/ui/Motif";
 import { FinalCta } from "@/components/home/FinalCta";
-import { Marquee } from "@/components/home/Marquee";
 
 export const metadata = pageMetadata({
   title: `About ${site.psychologist.name}, Counselling Psychologist · Dincharyaa`,
@@ -22,12 +22,6 @@ const pillars = [
   { icon: Users, title: "A community for every generation", text: "Spaces for Gen Z, working professionals and seniors seeking companionship and meaning after retirement." },
 ];
 
-const credentials = [
-  { icon: GraduationCap, title: site.psychologist.qualification, text: "Postgraduate training in clinical psychology." },
-  { icon: ShieldCheck, title: "Practising Counselling Psychologist", text: "Psychological assessment, stress management and therapeutic intervention." },
-  { icon: Languages, title: "English & Hindi", text: "Sessions in the language you think and feel in." },
-  { icon: Stethoscope, title: "Ethical, confidential care", text: "What you share stays between us, within professional and legal limits." },
-];
 
 export default function AboutPage() {
   const p = site.psychologist;
@@ -67,49 +61,16 @@ export default function AboutPage() {
               whichever one you need this week.
             </p>
             <p className="font-display text-2xl italic text-indigo-deep">— {p.name}</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden bg-beige py-28 sm:py-32">
-        <MotifField className="text-indigo" opacity={0.04} />
-        <div className="relative mx-auto max-w-7xl px-6 sm:px-10">
-          <Eyebrow>Credentials</Eyebrow>
-          <h2 className="mb-12 type-h2 text-indigo-deep">
-            Trained, qualified, <span className="italic text-sage-deep">and listening.</span>
-          </h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {credentials.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-3xl bg-white/80 p-7">
-                <Icon className="text-terracotta" size={28} />
-                <p className="mt-5 font-display text-xl text-indigo-deep">{title}</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-text-muted">{text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-16 grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <p className="mb-6 type-eyebrow text-terracotta-deep">Training &amp; clinical exposure</p>
-              <ol className="relative space-y-7 border-l border-indigo/15 pl-7">
-                {p.training.map((t) => (
-                  <li key={t.title + t.year} className="relative">
-                    <span className="absolute -left-[34px] top-1.5 h-3 w-3 rotate-45 bg-terracotta" />
-                    <p className="text-[12px] font-bold tracking-[0.16em] text-sage-deep">{t.year}</p>
-                    <p className="mt-1 font-display text-xl text-indigo-deep">{t.title}</p>
-                    <p className="mt-1 text-[14.5px] leading-relaxed text-text-muted">{t.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            {p.certificates.length > 0 && (
-              <div>
-                <p className="mb-6 type-eyebrow text-terracotta-deep">Certificates · tap to view</p>
-                <CertificateGallery items={p.certificates} />
-              </div>
+            {isLive(site.social.linkedin) && (
+              <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[15px] font-semibold text-indigo-deep underline-offset-4 hover:text-terracotta-deep hover:underline">
+                <LinkedinIcon size={17} /> Connect with Vidhanika on LinkedIn
+              </a>
             )}
           </div>
         </div>
       </section>
+
+      <Credentials />
 
       <section data-nav-theme="dark" className="bg-indigo-deep py-28 text-sand sm:py-36">
         <div className="mx-auto grid max-w-7xl gap-14 px-6 sm:px-10 lg:grid-cols-2">
@@ -161,8 +122,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
-      <Marquee dark />
       <FinalCta />
     </>
   );

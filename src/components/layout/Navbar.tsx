@@ -7,7 +7,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 import clsx from "clsx";
 import { nav, site } from "@/lib/site";
-import { TurtleMark, MotifField } from "@/components/ui/Motif";
+import { MotifField } from "@/components/ui/Motif";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { useLenis } from "./SmoothScroll";
 
 export function Logo({ light = false }: { light?: boolean }) {
@@ -17,13 +18,13 @@ export function Logo({ light = false }: { light?: boolean }) {
       className={clsx("group flex items-center gap-2.5 rounded-full transition-colors duration-500", light ? "text-sand" : "text-indigo-deep")}
     >
       <span className="sr-only">Home — </span>
-      <TurtleMark size={34} className={clsx("transition-all duration-700 group-hover:-rotate-12", light ? "text-sage" : "text-sage-deep")} />
+      <BrandMark size={42} priority className="transition-transform duration-700 group-hover:-rotate-12" />
       <span className="flex flex-col gap-[3px]">
         <span className="block font-display text-[21px] font-semibold leading-none tracking-tight">
           dincharyaa<span className="text-terracotta">.</span>
         </span>
         <span className={clsx("block text-[10.5px] font-semibold leading-none tracking-[0.08em]", light ? "text-text-inverse-muted" : "text-text-subtle")}>
-          <span className="font-hindi text-[11.5px] font-normal tracking-normal">{site.hindiName}</span> · mind wellness
+          <span className="font-hindi text-[11.5px] font-normal tracking-normal">{site.hindiName}</span> · meet yourself daily
         </span>
       </span>
     </Link>
@@ -147,7 +148,7 @@ export function Navbar() {
         >
           <Logo light={dark || open} />
           <ul className="hidden items-center gap-0.5 lg:flex">
-            {nav.slice(1).map((item) => {
+            {nav.map((item) => {
               const active = pathname === item.href;
               return (
                 <li key={item.href}>
@@ -156,7 +157,7 @@ export function Navbar() {
                     aria-current={active ? "page" : undefined}
                     data-cursor="hover"
                     className={clsx(
-                      "relative block rounded-full px-4 py-2 text-[14px] font-semibold transition-colors duration-300",
+                      "relative block rounded-full px-3 py-2 text-[14px] font-semibold transition-colors duration-300 xl:px-4",
                       active
                         ? dark
                           ? "text-indigo-deep"

@@ -24,10 +24,10 @@ const manrope = localFont({
   display: "swap",
 });
 
-// Decorative / secondary script — not needed for first paint, so not preloaded.
-const tiro = localFont({
-  src: "../fonts/tiro-devanagari.woff2",
-  variable: "--font-tiro",
+// Hindi (Devanagari) typography — Gotu.
+const gotu = localFont({
+  src: "../fonts/gotu-devanagari.woff2",
+  variable: "--font-gotu",
   display: "swap",
   preload: false,
 });
@@ -61,7 +61,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${fraunces.variable} ${manrope.variable} ${tiro.variable}`}>
+    <html lang="en-IN" className={`${fraunces.variable} ${manrope.variable} ${gotu.variable}`}>
       <body className="grain min-h-screen">
         <a href="#main" className="skip-link">
           Skip to content

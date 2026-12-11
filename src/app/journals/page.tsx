@@ -67,7 +67,7 @@ export default function JournalsPage() {
           <h2 className="mb-10 type-h2 text-indigo-deep">
             Good to <span className="italic text-sage-deep">know.</span>
           </h2>
-          <FaqTabs initial="journals" />
+          <FaqTabs only={["journals"]} />
         </div>
       </section>
 

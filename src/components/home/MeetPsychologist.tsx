@@ -19,10 +19,7 @@ export function MeetPsychologist() {
             “Dincharyaa started as the journal I wished I could hand to every client at the end of a session —{" "}
             <span className="italic text-terracotta">something to hold the work between our meetings,</span> not replace it.”
           </blockquote>
-          <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-text-muted">
-            I grew up around block-printed dupattas and the wooden stamps my grandmother kept in an old tin. I wanted this practice to look like where it came from —
-            because Indian design has always known how to sit with slowness, and that felt like the right home for a practice about paying attention.
-          </p>
+          <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-text-muted">{p.shortBio}</p>
           <p className="mt-6 font-display text-xl italic text-indigo-deep">
             — {p.name}
             <span className="block font-sans text-[14px] not-italic text-text-subtle">{p.title}</span>

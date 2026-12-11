@@ -22,7 +22,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         q: "What are the fees and timings?",
-        a: "Counselling is ₹1,500 + GST (students ₹950 + GST with a valid ID) and therapy is ₹2,800 + GST. Sessions are available Monday–Wednesday 11 AM – 7 PM and Friday–Sunday 9 AM – 5 PM (IST). We are closed on Thursdays.",
+        a: "Counselling is ₹1,500 per session (students ₹950 with a valid ID) and therapy is ₹2,800 per session. Sessions are available Monday–Wednesday 11 AM – 7 PM and Friday–Sunday 9 AM – 5 PM (IST). We are closed on Thursdays.",
       },
       {
         q: "Are sessions online or in person?",

@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
 import { Mail, MapPin, MessageCircle, Clock } from "lucide-react";
 import { site } from "@/lib/site";
+import { InstagramIcon } from "@/components/ui/BrandIcons";
 import { PageHero } from "@/components/ui/PageHero";
 import { EnquiryForm } from "@/components/ui/Forms";
 import { MotifField } from "@/components/ui/Motif";
@@ -16,6 +17,7 @@ export default function ContactPage() {
   const cards = [
     { icon: MessageCircle, title: "WhatsApp", text: `${site.contact.phone} · quickest way to reach us`, href: wa, cta: "Start a chat" },
     { icon: Mail, title: "Email", text: site.contact.email, href: `mailto:${site.contact.email}`, cta: "Write to us" },
+    { icon: InstagramIcon, title: "Instagram", text: "@dincharyaamindwellness · notes, practices and updates", href: site.social.instagram, cta: "Follow us" },
     { icon: Clock, title: "Session hours (IST)", text: "Mon–Wed 11 AM–7 PM · Fri–Sun 9 AM–5 PM · Thu closed" },
     { icon: MapPin, title: "Lucknow", text: `${site.contact.registeredOffice}. In-person sessions coming soon.` },
   ];

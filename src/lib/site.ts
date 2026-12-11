@@ -6,6 +6,17 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+export type CertificateCategory = "awards" | "clinical" | "workshops" | "community" | "academic";
+export type Certificate = { id: string; title: string; issuer: string; year: string; category: CertificateCategory; src: string; w: number; h: number };
+
+export const certificateCategories: { id: CertificateCategory; label: string }[] = [
+  { id: "awards", label: "Awards & Research" },
+  { id: "clinical", label: "Clinical Training" },
+  { id: "workshops", label: "Workshops & Certifications" },
+  { id: "community", label: "Community Service" },
+  { id: "academic", label: "Academic Development" },
+];
+
 export const site = {
   name: "Dincharyaa",
   legalName: "Dincharyaa Mind Wellness Private Limited",
@@ -14,7 +25,7 @@ export const site = {
   description:
     "Culturally rooted mental fitness — online counselling and therapy, psychologist-written journals and the Ayurvedic idea of dincharya, turned into a daily habit for your mind. Sessions in English or Hindi.",
   /** Production origin — set NEXT_PUBLIC_SITE_URL (e.g. https://www.dincharyaa.com) before launch. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://dincharyaa.com").replace(/\/$/, ""),
   psychologist: {
     name: "Vidhanika Sishir Srivastava",
     firstName: "Vidhanika",
@@ -25,17 +36,21 @@ export const site = {
     photo: "/images/vidhanika-sishir-srivastava.jpg",
     /** Certificates for the About page gallery (files in /public/certificates). */
     certificates: [
-      { title: "Best Paper Award", issuer: "National Conference on Emerging Trends in Psychology · CHRIST University, 2024", src: "/certificates/best-paper-award-christ-2024.jpg" },
-      { title: "Internship — Geriatric Mental Health", issuer: "King George's Medical University (KGMU), Lucknow · 2025", src: "/certificates/kgmu-geriatric-mental-health-internship-2025.jpg" },
-      { title: "Clinical Training — Psychiatry", issuer: "Nur Manzil Psychiatric Centre, Lucknow · 2023", src: "/certificates/nur-manzil-clinical-training-2023.jpg" },
-      { title: "Clinical Training — Psychiatry", issuer: "Nur Manzil Psychiatric Centre, Lucknow · 2022", src: "/certificates/nur-manzil-clinical-training-2022.jpg" },
-      { title: "Paper Presentation — 34th NAOP Convention", issuer: "National Academy of Psychology, India · 2025", src: "/certificates/naop-convention-paper-2025.jpg" },
-      { title: "Community Service in Clinical Psychology", issuer: "Vikalp De-addiction & Rehabilitation Centre, C.C.A.A. Trust", src: "/certificates/ccaa-trust-deaddiction-community-service.jpg" },
-      { title: "Basics of Psychopharmacology (30 hours)", issuer: "CHRIST University, Delhi NCR · 2026", src: "/certificates/psychopharmacology-course-christ-2026.jpg" },
-      { title: "Palliative Care Skills Workshop", issuer: "King George's Medical University (KGMU), Lucknow · 2025", src: "/certificates/kgmu-palliative-care-workshop-2025.jpg" },
-      { title: "AccessAbility National Conference", issuer: "National Institute of Health & Family Welfare, Delhi · 2025", src: "/certificates/accessability-national-conference-2025.jpg" },
-      { title: "AI and its Intricacies in Psychology", issuer: "Global Workshop Series · CHRIST University, 2024", src: "/certificates/ai-in-psychology-workshop-2024.jpg" },
-    ] as { title: string; issuer: string; src: string }[],
+      { id: "best-paper", title: "Best Paper Award", issuer: "National Conference on Emerging Trends in Psychology · CHRIST University", year: "2024", category: "awards", src: "/certificates/best-paper-award-christ-2024.jpg", w: 1275, h: 946 },
+      { id: "naop", title: "Paper Presentation — 34th NAOP Convention", issuer: "National Academy of Psychology, India", year: "2025", category: "awards", src: "/certificates/naop-convention-paper-2025.jpg", w: 1287, h: 910 },
+      { id: "kgmu-geriatric", title: "Internship — Geriatric Mental Health", issuer: "King George's Medical University (KGMU), Lucknow", year: "2025", category: "clinical", src: "/certificates/kgmu-geriatric-mental-health-internship-2025.jpg", w: 927, h: 1400 },
+      { id: "nur-manzil-2023", title: "Clinical Training — Psychiatry", issuer: "Nur Manzil Psychiatric Centre, Lucknow", year: "2023", category: "clinical", src: "/certificates/nur-manzil-clinical-training-2023.jpg", w: 910, h: 1287 },
+      { id: "nur-manzil-2022", title: "Clinical Training — Psychiatry", issuer: "Nur Manzil Psychiatric Centre, Lucknow", year: "2022", category: "clinical", src: "/certificates/nur-manzil-clinical-training-2022.jpg", w: 910, h: 1287 },
+      { id: "palliative", title: "Palliative Care Skills Workshop", issuer: "King George's Medical University (KGMU), Lucknow", year: "2025", category: "workshops", src: "/certificates/kgmu-palliative-care-workshop-2025.jpg", w: 1400, h: 1064 },
+      { id: "accessability", title: "AccessAbility National Conference", issuer: "National Institute of Health & Family Welfare, Delhi", year: "2025", category: "workshops", src: "/certificates/accessability-national-conference-2025.jpg", w: 1287, h: 910 },
+      { id: "ai-psychology", title: "AI and its Intricacies in Psychology", issuer: "Global Workshop Series · CHRIST University", year: "2024", category: "workshops", src: "/certificates/ai-in-psychology-workshop-2024.jpg", w: 910, h: 1287 },
+      { id: "vikalp", title: "Community Service in Clinical Psychology", issuer: "Vikalp De-addiction & Rehabilitation Centre, C.C.A.A. Trust", year: "", category: "community", src: "/certificates/ccaa-trust-deaddiction-community-service.jpg", w: 910, h: 1287 },
+      { id: "psychopharmacology", title: "Basics of Psychopharmacology (30 hours)", issuer: "CHRIST University, Delhi NCR", year: "2026", category: "academic", src: "/certificates/psychopharmacology-course-christ-2026.jpg", w: 1400, h: 990 },
+    ] as Certificate[],
+    /** Shown large at the top of the credentials section. */
+    featuredCertificate: "best-paper",
+    /** The four highlight cards under it (the featured one is not repeated here). */
+    highlightCertificates: ["kgmu-geriatric", "psychopharmacology", "palliative", "naop"],
     /** Training & clinical exposure, shown as a timeline on the About page. */
     training: [
       { year: "2025", title: "Department of Geriatric Mental Health, KGMU Lucknow", text: "Internship on mental health problems of older adults — cognition, psycho-social issues, assessment and non-pharmacological management." },
@@ -49,17 +64,19 @@ export const site = {
   contact: {
     phone: "+91 94150 23828",
     whatsapp: "919415023828", // digits only, with country code
-    email: "dincharyaamindwellness@gmail.com", // TODO: switch to Zoho business email
+    email: "hello@dincharyaa.com", // Zoho business mailbox (set up once the GoDaddy domain is connected)
     city: "Lucknow",
     address: "In-person sessions in Lucknow — coming soon",
     registeredOffice: "261/74A Sarai Aga Meer, Rajendranagar, Lucknow",
     languages: "English & Hindi",
   },
   social: {
-    instagram: "#",
-    linkedin: "#",
+    instagram: "https://www.instagram.com/dincharyaamindwellness/",
+    linkedin: "https://www.linkedin.com/in/vidhanika-sishir-srivastava-8400ba216/", // founder's personal profile
     medium: "#", // TODO: Medium profile URL
   },
+  /** GST registration is in progress — set to true once the GSTIN arrives; every price on the site updates automatically. */
+  gstEnabled: false,
   gstRate: 0.18,
   offlineComingSoon: true,
 } as const;
@@ -118,7 +135,10 @@ export const isLive = (href?: string) => !!href && href !== "#";
 
 export const getSession =(id: string) => sessions.find((s) => s.id === id);
 
-export const withGst = (fee: number) => Math.round(fee * (1 + site.gstRate));
+export const withGst = (fee: number) => (site.gstEnabled ? Math.round(fee * (1 + site.gstRate)) : fee);
+
+/** "₹1,500" or "₹1,500 + GST", depending on site.gstEnabled. */
+export const feeLabel = (fee: number) => `₹${fee.toLocaleString("en-IN")}${site.gstEnabled ? " + GST" : ""}`;
 
 /**
  * Weekly availability (online sessions), Asia/Kolkata time.

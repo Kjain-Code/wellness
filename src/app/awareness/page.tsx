@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { pageMetadata } from "@/lib/seo";
 import { Download, BookOpen } from "lucide-react";
 import { isLive, site } from "@/lib/site";
@@ -6,7 +7,6 @@ import { ArticleList } from "@/components/home/Articles";
 import { Eyebrow } from "@/components/ui/SplitReveal";
 import { NewsletterForm } from "@/components/ui/Forms";
 import { Booti, MotifField } from "@/components/ui/Motif";
-import { Wisdom } from "@/components/home/Wisdom";
 import { FinalCta } from "@/components/home/FinalCta";
 import { FaqTabs } from "@/components/ui/FaqTabs";
 
@@ -26,7 +26,7 @@ const series = [
 export default function AwarenessPage() {
   return (
     <>
-      <PageHero crumb="Awareness" path="/awareness" hindiMeaning="jagrukta — awareness" facts={[{ label: "Newsletter", value: "One page a week" }, { label: "Free resource", value: "7 days of journal pages" }, { label: "Rooted in", value: "Gita · Ayurveda · Yoga" }]} eyebrow="Awareness" title="Notes on" accent="the practice." hindi="जागरूकता" text="Mental fitness, explained simply — and the Indian wisdom that has been teaching it for thousands of years." />
+      <PageHero crumb="Awareness" path="/awareness" hindiMeaning="jagrukta — awareness" facts={[{ label: "Newsletter", value: "One page a week" }, { label: "Free resource", value: "7-evening journal (PDF)" }, { label: "Rooted in", value: "Gita · Ayurveda · Yoga" }]} eyebrow="Awareness" title="Notes on" accent="the practice." hindi="जागरूकता" text="Mental fitness, explained simply — and the Indian wisdom that has been teaching it for thousands of years." />
 
       <section className="bg-sand py-24 sm:py-28">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
@@ -68,17 +68,20 @@ export default function AwarenessPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 sm:px-10 lg:grid-cols-2">
           <div className="relative overflow-hidden rounded-[36px] bg-terracotta-cta p-10 text-sand sm:p-14">
             <Booti size={200} className="animate-spin-slow absolute -bottom-16 -right-16 text-sand/15" />
-            <Download size={34} />
-            <p className="mt-8 font-display text-4xl leading-tight">7 days of dincharya — free journal pages</p>
-            <p className="mt-4 max-w-sm text-sand/80">A week of morning and evening prompts to try the practice before you buy anything. Printable, in English and Hindi.</p>
+            <div className="relative flex items-end gap-4">
+              <Image src="/resources/7-days-cover.jpg" alt="Cover of the 7 Days of Dincharyaa journal" width={520} height={738} className="w-[42%] -rotate-3 rounded-md shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]" />
+              <Image src="/resources/7-days-page.jpg" alt="An evening page from the journal" width={520} height={738} className="w-[42%] rotate-2 rounded-md shadow-[0_24px_40px_-18px_rgba(0,0,0,0.55)]" />
+            </div>
+            <p className="relative mt-8 flex items-center gap-3 font-display text-3xl leading-tight sm:text-4xl"><Download size={30} aria-hidden /> 7 Days of Dincharyaa</p>
+            <p className="relative mt-3 max-w-sm text-sand/85">Seven guided evenings — inner weather, reflection and a Sanskrit word for each night. A free, printable A5 journal.</p>
           </div>
           <div>
             <Eyebrow>Free resource</Eyebrow>
             <h2 className="type-h2 text-indigo-deep">
               Try the practice <span className="italic text-terracotta">for a week.</span>
             </h2>
-            <p className="mb-6 mt-5 max-w-md text-[16.5px] leading-relaxed text-text-muted">Enter your email and we&apos;ll send the pages straight to your inbox — along with our weekly note on mental fitness.</p>
-            <NewsletterForm list="resource" cta="Send me the pages" />
+            <p className="mb-6 mt-5 max-w-md text-[16.5px] leading-relaxed text-text-muted">Enter your email to download the journal instantly. We&apos;ll also email you the link, along with our weekly note on mental fitness.</p>
+            <NewsletterForm list="resource" cta="Get the journal" />
           </div>
         </div>
       </section>
@@ -91,11 +94,10 @@ export default function AwarenessPage() {
           <h2 className="mb-10 type-h2 text-indigo-deep">
             Good to <span className="italic text-sage-deep">know.</span>
           </h2>
-          <FaqTabs initial="indian-wisdom" />
+          <FaqTabs only={["mental-fitness", "indian-wisdom"]} initial="indian-wisdom" />
         </div>
       </section>
 
-      <Wisdom />
       <FinalCta />
     </>
   );

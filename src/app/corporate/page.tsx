@@ -4,7 +4,6 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Eyebrow } from "@/components/ui/SplitReveal";
 import { EnquiryForm } from "@/components/ui/Forms";
 import { Booti, MotifField } from "@/components/ui/Motif";
-import { Marquee } from "@/components/home/Marquee";
 
 export const metadata = pageMetadata({
   title: "Corporate Mental Wellness Workshops & Gifting · Dincharyaa",
@@ -38,8 +37,6 @@ export default function CorporatePage() {
           ))}
         </div>
       </section>
-
-      <Marquee />
 
       <section className="relative overflow-hidden bg-beige py-28 sm:py-32">
         <MotifField className="text-indigo" opacity={0.04} />

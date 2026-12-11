@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { site } from "@/lib/site";
-import { Booti, MotifField, TurtleMark } from "./Motif";
+import { Booti, MotifField } from "./Motif";
+import { BrandMark } from "./BrandMark";
 
 /**
  * Arched, block-print framed portrait. Shows the psychologist's photo when
@@ -25,9 +26,9 @@ export function PortraitFrame() {
           </div>
         )}
       </div>
-      <div className="absolute -bottom-6 -right-2 flex items-center gap-3 rounded-full bg-sand px-5 py-3 shadow-[0_20px_40px_-20px_rgba(20,28,58,0.5)] sm:-right-6">
-        <TurtleMark size={30} className="text-sage-deep" />
-        <span className="text-[13px] font-bold text-indigo-deep">
+      <div className="absolute bottom-4 left-1/2 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-full bg-sand/95 py-2.5 pl-2.5 pr-5 shadow-[0_20px_40px_-20px_rgba(20,28,58,0.5)] backdrop-blur">
+        <BrandMark size={36} />
+        <span className="text-[13px] font-bold leading-snug text-indigo-deep">
           {p.qualification}
           <span className="block font-semibold text-text-subtle">Counselling Psychologist</span>
         </span>

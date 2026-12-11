@@ -19,18 +19,33 @@ export function NewsletterForm({ dark = false, list = "newsletter", cta = "Subsc
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [download, setDownload] = useState("");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
     try {
-      await post("/api/newsletter", { email, list });
+      const data = await post("/api/newsletter", { email, list });
+      if (data?.download) setDownload(data.download);
       setStatus("done");
     } catch (err) {
       setError((err as Error).message);
       setStatus("error");
     }
   };
+
+  if (status === "done" && download) {
+    return (
+      <div>
+        <p className={clsx("flex items-center gap-2 font-semibold", dark ? "text-sage" : "text-sage-deep")}>
+          <Check size={18} /> Thank you! We&apos;ve also emailed you the link.
+        </p>
+        <a href={download} download className="btn btn-primary mt-4 inline-flex">
+          Download the journal (PDF) <ArrowRight size={16} aria-hidden />
+        </a>
+      </div>
+    );
+  }
 
   if (status === "done") {
     return (

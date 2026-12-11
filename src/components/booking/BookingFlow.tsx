@@ -6,10 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Loader2, Lock, ShieldCheck } from "lucide-react";
 import clsx from "clsx";
-import { getSession, sessions, site, withGst, type SessionId } from "@/lib/site";
+import { feeLabel, getSession, sessions, site, withGst, type SessionId } from "@/lib/site";
 import { dayOfWeek, label12, upcomingDates } from "@/lib/slots";
 import { Field } from "@/components/ui/Forms";
-import { Booti, TurtleMark } from "@/components/ui/Motif";
+import { Booti } from "@/components/ui/Motif";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 type Step = 0 | 1 | 2 | 3;
 const STEPS = ["Session", "Date & time", "Your details", "Confirmed"];
@@ -192,7 +193,7 @@ export function BookingFlow() {
                         <span className="flex items-center gap-1.5 text-text-subtle">
                           <Clock size={14} /> {s.minutes} min
                         </span>
-                        <span className="text-indigo-deep">{s.fee ? `₹${s.fee.toLocaleString("en-IN")} + GST` : "Free"}</span>
+                        <span className="text-indigo-deep">{s.fee ? feeLabel(s.fee) : "Free"}</span>
                       </p>
                     </button>
                   ))}
@@ -336,7 +337,7 @@ export function BookingFlow() {
       {/* summary */}
       <aside className="h-fit rounded-[28px] border border-indigo/10 bg-white/80 p-7 lg:sticky lg:top-32">
         <div className="flex items-center gap-3">
-          <TurtleMark size={36} className="text-sage-deep" />
+          <BrandMark size={40} />
           <p className="font-display text-xl text-indigo-deep">Your booking</p>
         </div>
         <dl className="mt-6 space-y-4 text-[14.5px]">
@@ -361,10 +362,12 @@ export function BookingFlow() {
               <dt className="text-text-subtle">Session fee</dt>
               <dd>₹{session.fee.toLocaleString("en-IN")}</dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-text-subtle">GST (18%)</dt>
-              <dd>₹{(total - session.fee).toLocaleString("en-IN")}</dd>
-            </div>
+            {site.gstEnabled && (
+              <div className="flex justify-between">
+                <dt className="text-text-subtle">GST (18%)</dt>
+                <dd>₹{(total - session.fee).toLocaleString("en-IN")}</dd>
+              </div>
+            )}
             <div className="flex justify-between pt-2 text-lg font-bold text-indigo-deep">
               <dt>Total</dt>
               <dd>₹{total.toLocaleString("en-IN")}</dd>

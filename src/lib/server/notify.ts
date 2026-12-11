@@ -14,7 +14,7 @@ export async function notify(b: { sessionId: string; date: string; time: string;
     Email: b.email,
     Phone: b.phone,
     Note: b.note,
-    Paid: b.amount ? `₹${b.amount / 100} (incl. GST)` : "Free",
+    Paid: b.amount ? `₹${b.amount / 100}` : "Free",
   };
   await Promise.allSettled([
     sendMail({ to: ownerEmail(), subject: `${subject}: ${b.name}`, html: table(details), replyTo: b.email }),

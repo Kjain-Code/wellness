@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, CloudRain, Flame, Moon, Sparkles, Waves, Users } from "lucide-react";
 import clsx from "clsx";
@@ -65,31 +65,71 @@ const moods = [
   },
 ];
 
+const AUTO_MS = 5000;
+
 export function MoodPicker() {
-  const [active, setActive] = useState<string | null>(null);
-  const mood = moods.find((m) => m.id === active);
+  const root = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(moods[0].id);
+  const [auto, setAuto] = useState(true); // cycles until the visitor picks a feeling
+  const [inView, setInView] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const mood = moods.find((m) => m.id === active) ?? moods[0];
+  const playing = auto && inView && !paused;
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- respect reduced motion: no auto-cycling
+      setAuto(false);
+      return;
+    }
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(() => {
+      const i = moods.findIndex((m) => m.id === active);
+      setActive(moods[(i + 1) % moods.length].id);
+    }, AUTO_MS);
+    return () => window.clearTimeout(id);
+  }, [playing, active]);
+
+  const pick = (id: string) => {
+    setAuto(false);
+    setActive(id);
+  };
 
   return (
-    <section className="relative overflow-hidden bg-sand py-28 sm:py-36">
+    <section ref={root} className="relative overflow-hidden bg-sand py-28 sm:py-36">
       <MotifField className="text-indigo" opacity={0.05} />
       <div className="relative mx-auto max-w-7xl px-6 sm:px-10">
-        <div className="max-w-3xl">
-          <Eyebrow>A gentle check-in</Eyebrow>
-          <SplitReveal
-            className="type-h2 text-indigo-deep"
-            lines={["How are you", { text: "feeling today?", className: "italic text-terracotta" }]}
-          />
-          <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-text-muted">Tap whatever is closest. There are no wrong answers — just a small step to try right now.</p>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-3xl">
+            <Eyebrow>A gentle check-in</Eyebrow>
+            <SplitReveal
+              className="type-h2 text-indigo-deep"
+              lines={["How are you", { text: "feeling today?", className: "italic text-terracotta" }]}
+            />
+            <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-text-muted">Tap whatever is closest. There are no wrong answers — just a small step to try right now.</p>
+          </div>
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-text-subtle" aria-hidden>
+            <span className={clsx("h-2 w-2 rounded-full", auto ? "animate-pulse bg-terracotta" : "bg-sage-deep")} />
+            {auto ? "Showing each feeling — tap one to choose" : "Your choice"}
+          </p>
         </div>
 
-        <div className="mt-12 flex flex-wrap gap-3">
+        <div className="mt-12 flex flex-wrap gap-3" role="group" aria-label="Choose a feeling">
           {moods.map((m) => {
             const Icon = m.icon;
             const on = active === m.id;
             return (
               <motion.button
                 key={m.id}
-                onClick={() => setActive(on ? null : m.id)}
+                onClick={() => pick(m.id)}
                 aria-pressed={on}
                 aria-controls="mood-response"
                 whileHover={{ y: -4 }}
@@ -100,6 +140,16 @@ export function MoodPicker() {
                 )}
               >
                 {on && <motion.span layoutId="mood-bg" className="absolute inset-0 rounded-full" style={{ background: m.tone }} transition={{ type: "spring", stiffness: 300, damping: 30 }} />}
+                {on && playing && (
+                  <motion.span
+                    key={`${m.id}-progress`}
+                    aria-hidden
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: AUTO_MS / 1000, ease: "linear" }}
+                    className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-sand/70"
+                  />
+                )}
                 <Icon size={18} className="relative" />
                 <span className="relative">{m.label}</span>
               </motion.button>
@@ -107,60 +157,42 @@ export function MoodPicker() {
           })}
         </div>
 
-        <div id="mood-response" aria-live="polite" className="mt-10 md:min-h-[300px]">
+        <div
+          id="mood-response"
+          aria-live="polite"
+          className="mt-10 md:min-h-[300px]"
+          onPointerEnter={() => setPaused(true)}
+          onPointerLeave={() => setPaused(false)}
+        >
           <AnimatePresence mode="wait">
-            {mood ? (
-              <motion.div
-                key={mood.id}
-                initial={{ opacity: 0, y: 30, clipPath: "inset(0 0 100% 0 round 32px)" }}
-                animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0 round 32px)" }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="grid gap-px overflow-hidden rounded-[32px] bg-indigo/10 md:grid-cols-3"
-              >
-                <div className="bg-white/90 p-8 sm:p-10">
-                  <p className="type-eyebrow" style={{ color: mood.tone }}>
-                    We hear you
-                  </p>
-                  <p className="mt-4 font-display text-2xl leading-snug text-indigo-deep">{mood.feel}</p>
+            <motion.div
+              key={mood.id}
+              initial={{ opacity: 0, y: 30, clipPath: "inset(0 0 100% 0 round 32px)" }}
+              animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0 round 32px)" }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="grid gap-px overflow-hidden rounded-[32px] bg-indigo/10 md:grid-cols-3"
+            >
+              <div className="bg-white/90 p-8 sm:p-10">
+                <p className="type-eyebrow" style={{ color: mood.tone }}>
+                  We hear you
+                </p>
+                <p className="mt-4 font-display text-2xl leading-snug text-indigo-deep">{mood.feel}</p>
+              </div>
+              <div className="bg-white/90 p-8 sm:p-10">
+                <p className="type-eyebrow text-sage-deep">Try this, right now</p>
+                <p className="mt-4 text-[17px] leading-relaxed text-ink/80">{mood.try}</p>
+              </div>
+              <div className="flex flex-col justify-between p-8 text-sand sm:p-10" style={{ background: mood.tone }}>
+                <div>
+                  <p className="type-eyebrow text-sand">A next step</p>
+                  <p className="mt-4 text-[17px] leading-relaxed">{mood.next.text}</p>
                 </div>
-                <div className="bg-white/90 p-8 sm:p-10">
-                  <p className="type-eyebrow text-sage-deep">Try this, right now</p>
-                  <p className="mt-4 text-[17px] leading-relaxed text-ink/80">{mood.try}</p>
-                </div>
-                <div className="flex flex-col justify-between p-8 text-sand sm:p-10" style={{ background: mood.tone }}>
-                  <div>
-                    <p className="type-eyebrow text-sand">A next step</p>
-                    <p className="mt-4 text-[17px] leading-relaxed">{mood.next.text}</p>
-                  </div>
-                  <Link href={mood.next.href} className="mt-8 inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline">
-                    {mood.next.cta} <ArrowRight size={17} />
-                  </Link>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="hint"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="grid gap-px overflow-hidden rounded-[32px] border border-dashed border-line-strong max-md:border-0 md:grid-cols-3"
-              >
-                {["We hear you", "Try this, right now", "A next step"].map((t, i) => (
-                  <div key={t} className="p-8 max-md:hidden sm:p-10">
-                    <p className="type-label text-text-subtle">
-                      <span className="mr-2 tabular-nums text-terracotta-deep">0{i + 1}</span>
-                      {t}
-                    </p>
-                    <div aria-hidden className="mt-5 space-y-2.5">
-                      <span className="block h-2.5 w-4/5 rounded-full bg-indigo/[0.06]" />
-                      <span className="block h-2.5 w-3/5 rounded-full bg-indigo/[0.06]" />
-                    </div>
-                  </div>
-                ))}
-                <p className="font-display text-lg italic text-text-subtle max-md:px-0 md:col-span-3 md:px-10 md:pb-8">↑ Choose a feeling and a small practice will appear here.</p>
-              </motion.div>
-            )}
+                <Link href={mood.next.href} className="mt-8 inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline">
+                  {mood.next.cta} <ArrowRight size={17} />
+                </Link>
+              </div>
+            </motion.div>
           </AnimatePresence>
         </div>
       </div>

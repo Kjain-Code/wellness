@@ -301,4 +301,4 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-.font-hindi { font-family: var(--font-tiro), "Noto Serif Devanagari", serif; }
+.font-hindi { font-family: var(--font-gotu), "Noto Sans Devanagari", sans-serif; }

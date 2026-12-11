@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight, Clock, Globe } from "lucide-react";
 import clsx from "clsx";
-import { sessions, withGst, type Session } from "@/lib/site";
+import { sessions, site, withGst, type Session } from "@/lib/site";
 import { Booti } from "@/components/ui/Motif";
 
 const tones: Record<Session["id"], string> = {
@@ -73,8 +73,13 @@ function TiltCard({ s, index }: { s: Session; index: number }) {
                 ) : (
                   <>
                     <span className="font-display text-4xl">₹{s.fee.toLocaleString("en-IN")}</span>
-                    <span className={clsx("ml-1 text-sm", dark ? "text-sand/90" : "text-text-subtle")}>+ GST</span>
+                    {!site.gstEnabled && <span className={clsx("ml-1 text-sm", dark ? "text-sand/90" : "text-text-subtle")}>/ session</span>}
+                    {site.gstEnabled && (
+                      <>
+                        <span className={clsx("ml-1 text-sm", dark ? "text-sand/90" : "text-text-subtle")}>+ GST</span>
                     <span className={clsx("block text-[12px]", dark ? "text-sand/90" : "text-text-subtle")}>₹{withGst(s.fee).toLocaleString("en-IN")} incl. 18% GST</span>
+                      </>
+                    )}
                   </>
                 )}
               </p>
