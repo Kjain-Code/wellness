@@ -1,0 +1,225 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  SITE CONFIG — edit everything about the brand from this file.
+ *  Values marked TODO are placeholders until the client's
+ *  writeup / documents are confirmed.
+ * ─────────────────────────────────────────────────────────────
+ */
+
+export const site = {
+  name: "Dincharyaa",
+  legalName: "Dincharyaa Mind Wellness Private Limited",
+  hindiName: "दिनचर्या",
+  tagline: "Making mental fitness a daily habit",
+  description:
+    "Culturally rooted mental fitness — online counselling and therapy, psychologist-written journals and the Ayurvedic idea of dincharya, turned into a daily habit for your mind. Sessions in English or Hindi.",
+  /** Production origin — set NEXT_PUBLIC_SITE_URL (e.g. https://www.dincharyaa.com) before launch. */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  psychologist: {
+    name: "Vidhanika Sishir Srivastava",
+    firstName: "Vidhanika",
+    title: "Founder & Counselling Psychologist",
+    qualification: "MSc Clinical Psychology",
+    shortBio:
+      "A practising counselling psychologist with expertise in psychological assessment, stress management and therapeutic intervention — bringing modern clinical psychology together with the Bhagavad Gita, Ayurvedic daily rhythm and Indian lived realities.",
+    photo: "/images/vidhanika-sishir-srivastava.jpg",
+    /** Certificates for the About page gallery (files in /public/certificates). */
+    certificates: [
+      { title: "Best Paper Award", issuer: "National Conference on Emerging Trends in Psychology · CHRIST University, 2024", src: "/certificates/best-paper-award-christ-2024.jpg" },
+      { title: "Internship — Geriatric Mental Health", issuer: "King George's Medical University (KGMU), Lucknow · 2025", src: "/certificates/kgmu-geriatric-mental-health-internship-2025.jpg" },
+      { title: "Clinical Training — Psychiatry", issuer: "Nur Manzil Psychiatric Centre, Lucknow · 2023", src: "/certificates/nur-manzil-clinical-training-2023.jpg" },
+      { title: "Clinical Training — Psychiatry", issuer: "Nur Manzil Psychiatric Centre, Lucknow · 2022", src: "/certificates/nur-manzil-clinical-training-2022.jpg" },
+      { title: "Paper Presentation — 34th NAOP Convention", issuer: "National Academy of Psychology, India · 2025", src: "/certificates/naop-convention-paper-2025.jpg" },
+      { title: "Community Service in Clinical Psychology", issuer: "Vikalp De-addiction & Rehabilitation Centre, C.C.A.A. Trust", src: "/certificates/ccaa-trust-deaddiction-community-service.jpg" },
+      { title: "Basics of Psychopharmacology (30 hours)", issuer: "CHRIST University, Delhi NCR · 2026", src: "/certificates/psychopharmacology-course-christ-2026.jpg" },
+      { title: "Palliative Care Skills Workshop", issuer: "King George's Medical University (KGMU), Lucknow · 2025", src: "/certificates/kgmu-palliative-care-workshop-2025.jpg" },
+      { title: "AccessAbility National Conference", issuer: "National Institute of Health & Family Welfare, Delhi · 2025", src: "/certificates/accessability-national-conference-2025.jpg" },
+      { title: "AI and its Intricacies in Psychology", issuer: "Global Workshop Series · CHRIST University, 2024", src: "/certificates/ai-in-psychology-workshop-2024.jpg" },
+    ] as { title: string; issuer: string; src: string }[],
+    /** Training & clinical exposure, shown as a timeline on the About page. */
+    training: [
+      { year: "2025", title: "Department of Geriatric Mental Health, KGMU Lucknow", text: "Internship on mental health problems of older adults — cognition, psycho-social issues, assessment and non-pharmacological management." },
+      { year: "2025", title: "34th NAOP Annual Convention", text: "Presented research at the National Academy of Psychology convention." },
+      { year: "2024", title: "Best Paper Award", text: "National conference on Emerging Trends in Psychology: Interdisciplinary Approaches to Health and Well-being." },
+      { year: "2023", title: "Nur Manzil Psychiatric Centre, Lucknow", text: "Clinical training in the rehabilitation unit and group therapy sessions at the substance use clinic." },
+      { year: "2022", title: "Nur Manzil Psychiatric Centre, Lucknow", text: "Clinical exposure with patients and families — rapport building and behavioural techniques." },
+      { year: "—", title: "Vikalp De-addiction & Rehabilitation Centre", text: "Community service programme in clinical psychology." },
+    ],
+  },
+  contact: {
+    phone: "+91 94150 23828",
+    whatsapp: "919415023828", // digits only, with country code
+    email: "dincharyaamindwellness@gmail.com", // TODO: switch to Zoho business email
+    city: "Lucknow",
+    address: "In-person sessions in Lucknow — coming soon",
+    registeredOffice: "261/74A Sarai Aga Meer, Rajendranagar, Lucknow",
+    languages: "English & Hindi",
+  },
+  social: {
+    instagram: "#",
+    linkedin: "#",
+    medium: "#", // TODO: Medium profile URL
+  },
+  gstRate: 0.18,
+  offlineComingSoon: true,
+} as const;
+
+export type SessionId = "free-call" | "counseling" | "counseling-student" | "therapy";
+
+export type Session = {
+  id: SessionId;
+  name: string;
+  short: string;
+  minutes: number;
+  fee: number; // in INR, before GST
+  description: string;
+  highlight?: string;
+};
+
+export const sessions: Session[] = [
+  {
+    id: "free-call",
+    name: "Free Introductory Call",
+    short: "Free call",
+    minutes: 15,
+    fee: 0,
+    description: "A short, no-obligation call to talk through what's going on and whether we're the right fit — before any commitment.",
+    highlight: "Start here",
+  },
+  {
+    id: "counseling",
+    name: "Counselling Session",
+    short: "Counselling",
+    minutes: 50,
+    fee: 1500,
+    description: "A guided space for stress, relationships, life transitions and everyday overwhelm — weekly or fortnightly.",
+  },
+  {
+    id: "counseling-student",
+    name: "Counselling — Students",
+    short: "Student",
+    minutes: 50,
+    fee: 950,
+    description: "The same full counselling session at a student rate. A valid student ID is required.",
+    highlight: "Student rate",
+  },
+  {
+    id: "therapy",
+    name: "Therapy Session",
+    short: "Therapy",
+    minutes: 50,
+    fee: 2800,
+    description: "Structured, evidence-based therapeutic work for deeper patterns — anxiety, low mood, burnout and long-held struggles.",
+  },
+];
+
+/** True when a configured link points somewhere real (placeholders are "#" or empty). */
+export const isLive = (href?: string) => !!href && href !== "#";
+
+export const getSession =(id: string) => sessions.find((s) => s.id === id);
+
+export const withGst = (fee: number) => Math.round(fee * (1 + site.gstRate));
+
+/**
+ * Weekly availability (online sessions), Asia/Kolkata time.
+ * 0 = Sunday … 6 = Saturday. Thursday (4) is closed.
+ */
+export const schedule: Record<number, { start: number; end: number } | null> = {
+  0: { start: 9, end: 17 },
+  1: { start: 11, end: 19 },
+  2: { start: 11, end: 19 },
+  3: { start: 11, end: 19 },
+  4: null,
+  5: { start: 9, end: 17 },
+  6: { start: 9, end: 17 },
+};
+
+export const nav = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Counselling" },
+  { href: "/journals", label: "Journals" },
+  { href: "/awareness", label: "Awareness" },
+  { href: "/corporate", label: "Corporate" },
+  { href: "/contact", label: "Contact" },
+];
+
+export const audiences = [
+  { title: "Children & Teens", text: "Exam stress, friendships, screen habits and growing-up worries — in a language they understand." },
+  { title: "Adults", text: "Work pressure, relationships, anxiety, burnout and finding your footing again." },
+  { title: "Older Adults", text: "Loneliness after retirement, health worries, loss and finding companionship again — with patience and dignity." },
+  { title: "Families & Couples", text: "Better conversations, healthier boundaries and understanding each other." },
+];
+
+/** Original lines inspired by Indian wisdom traditions (paraphrased, not quotations). */
+export const wisdom = [
+  { line: "You have a right to your effort, not to its fruits. Act fully, and let the outcome go.", source: "Inspired by the Bhagavad Gita" },
+  { line: "A steady mind is like a lamp in a windless place — it does not flicker.", source: "Inspired by the Bhagavad Gita" },
+  { line: "When the breath wanders, the mind is unsteady. When the breath is calm, so is the mind.", source: "Inspired by the Hatha Yoga tradition" },
+  { line: "Health is the balance of body, senses, mind and a contented self.", source: "Inspired by Ayurveda" },
+  { line: "Rise by your own self; do not let yourself sink. You are your own best friend.", source: "Inspired by the Bhagavad Gita" },
+];
+
+/** Journals show "Launching soon" for now. Planned price when the shop opens: ₹1,500 + GST each. */
+export const journals = [
+  {
+    id: "root",
+    name: "The Root Journal",
+    finish: "Indigo block print",
+    when: "Morning",
+    text: "A morning practice. Grounding prompts to set your intention before the day takes over — modelled on the first hour of a dincharya.",
+    color: "#24315e",
+    accent: "#f5ecdf",
+  },
+  {
+    id: "bloom",
+    name: "The Bloom Journal",
+    finish: "Undyed linen",
+    when: "Growth",
+    text: "A growth-facing companion for the months you are actively working on something — a habit, a relationship, a version of yourself.",
+    color: "#d9ccb4",
+    accent: "#56704f",
+  },
+  {
+    id: "ember",
+    name: "The Ember Journal",
+    finish: "Terracotta dabu print",
+    when: "Evening",
+    text: "An evening wind-down. Prompts written to be read by lamplight, closing the day the way it opened — on purpose.",
+    color: "#c4623a",
+    accent: "#f5ecdf",
+  },
+] as const;
+
+export const fitnessPairs = [
+  ["A gym membership, a mat, running shoes", "A journal, ten quiet minutes, a pen"],
+  ["Stretching before you strain something", "Naming a feeling before it becomes a crisis"],
+  ["A personal trainer for form and accountability", "A counsellor for perspective and support"],
+  ["Rest days, planned and unapologetic", "Reflection days, planned and unapologetic"],
+  ["Progress you can't see week to week, but trust", "Growth you can't see page to page, but trust"],
+] as const;
+
+/** Notes from the journal — link each to the Medium article once published. */
+export const articles = [
+  {
+    date: "3 September",
+    title: "What “mental fitness” actually means, day to day",
+    excerpt: "It's not a mood or a mindset — it's a set of repeatable habits, the same way physical fitness is. Here's what that looks like in practice.",
+    tag: "Mental fitness",
+    href: site.social.medium,
+  },
+  {
+    date: "27 August",
+    title: "Why we built the journals around Ayurvedic dincharya",
+    excerpt: "A short walk through the concept, and how a 5,000-year-old daily-routine framework ended up shaping a modern journaling prompt.",
+    tag: "Indian wisdom",
+    href: site.social.medium,
+  },
+  {
+    date: "19 August",
+    title: "When to journal, and when to call a counsellor",
+    excerpt: "Journalling is maintenance. Therapy is repair. Most people need both, at different times — here's how to tell which one this week calls for.",
+    tag: "Practice",
+    href: site.social.medium,
+  },
+];
