@@ -5,7 +5,7 @@ import { MotifField } from "@/components/ui/Motif";
 
 export const metadata = pageMetadata({
   title: "Book an Online Counselling Session or Free Call · Dincharyaa",
-  description: "Book a free 15-minute introductory call, a 50-minute online counselling session (student rate available) or a therapy session. Pick a slot and pay securely via Razorpay.",
+  description: "Book a free 15-minute introductory call, a 50-minute online counselling session (student rate available) or a therapy session. Pick an open slot in the next two weeks — sessions are held on Google Meet.",
   path: "/book",
 });
 

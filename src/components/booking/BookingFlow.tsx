@@ -52,6 +52,7 @@ export function BookingFlow() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", note: "" });
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [requested, setRequested] = useState(false);
   const [error, setError] = useState("");
 
   const top = useRef<HTMLDivElement>(null);
@@ -69,7 +70,7 @@ export function BookingFlow() {
   const total = session ? withGst(session.fee) : 0;
 
   useEffect(() => {
-    const d = upcomingDates(14);
+    const d = upcomingDates();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only value read once on mount
     setDates(d);
     setDate((cur) => cur ?? d[0] ?? null);
@@ -114,7 +115,8 @@ export function BookingFlow() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not create the booking.");
-      if (data.confirmed) {
+      if (data.confirmed || data.requested) {
+        setRequested(Boolean(data.requested));
         setStep(3);
         return;
       }
@@ -306,8 +308,8 @@ export function BookingFlow() {
                     <ArrowLeft size={17} /> Back
                   </button>
                   <button type="submit" disabled={busy} className="btn btn-primary">
-                    {busy ? <Loader2 className="animate-spin" size={18} /> : session.fee ? <Lock size={16} /> : <Check size={17} />}
-                    {session.fee ? `Pay ₹${total.toLocaleString("en-IN")} securely` : "Confirm free call"}
+                    {busy ? <Loader2 className="animate-spin" size={18} /> : session.fee && site.paymentsLive ? <Lock size={16} /> : <Check size={17} />}
+                    {!session.fee ? "Confirm free call" : site.paymentsLive ? `Pay ₹${total.toLocaleString("en-IN")} securely` : "Request this session"}
                   </button>
                 </div>
               </form>
@@ -319,11 +321,20 @@ export function BookingFlow() {
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.2 }} className="grid h-16 w-16 place-items-center rounded-full bg-sand text-sage-deep">
                   <Check size={30} />
                 </motion.div>
-                <h2 className="mt-8 font-display text-4xl sm:text-5xl">You&apos;re booked, {form.name.split(" ")[0]}.</h2>
-                <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-sand/80">
-                  Your {session.name.toLowerCase()} is on <b>{fmtDate(date)}</b> at <b>{label12(time)} IST</b>. A confirmation is on its way to {form.email}, and we&apos;ll send
-                  the video link before your session.
-                </p>
+                <h2 className="mt-8 font-display text-4xl sm:text-5xl">
+                  {requested ? <>Request received, {form.name.split(" ")[0]}.</> : <>You&apos;re booked, {form.name.split(" ")[0]}.</>}
+                </h2>
+                {requested ? (
+                  <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-sand/80">
+                    We&apos;re holding <b>{fmtDate(date)}</b> at <b>{label12(time)} IST</b> for your {session.name.toLowerCase()}. We&apos;ll confirm it and share the payment details on
+                    WhatsApp or email within 24 hours, and send your {site.booking.videoPlatform} link before the session.
+                  </p>
+                ) : (
+                  <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-sand/80">
+                    Your {session.name.toLowerCase()} is on <b>{fmtDate(date)}</b> at <b>{label12(time)} IST</b>. A confirmation is on its way to {form.email}, and we&apos;ll send
+                    your {site.booking.videoPlatform} link before your session.
+                  </p>
+                )}
                 <p className="mt-6 font-display text-xl italic text-beige">Slow and steady. You&apos;ve already taken the hardest step.</p>
                 <Link href="/" className="btn btn-light mt-8 !text-sage-deep">
                   Back to home <ArrowRight size={16} />
@@ -353,7 +364,7 @@ export function BookingFlow() {
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-text-subtle">Duration</dt>
-            <dd className="font-semibold text-indigo-deep">{session ? `${session.minutes} min · online` : "—"}</dd>
+            <dd className="font-semibold text-indigo-deep">{session ? `${session.minutes} min · ${site.booking.videoPlatform}` : "—"}</dd>
           </div>
         </dl>
         {session && session.fee > 0 && (
@@ -377,7 +388,9 @@ export function BookingFlow() {
         {session && session.fee === 0 && <p className="mt-6 border-t border-dashed border-indigo/15 pt-5 font-display text-2xl text-sage-deep">Free · no payment</p>}
         <p className="mt-6 flex items-start gap-2 text-[13px] leading-relaxed text-text-subtle">
           <ShieldCheck size={16} className="mt-0.5 shrink-0 text-sage-deep" />
-          Payments are processed securely by Razorpay (UPI, cards, net banking). We never see your card details.
+          {site.paymentsLive
+            ? "Payments are processed securely by Razorpay (UPI, cards, net banking). We never see your card details."
+            : "Online payment opens soon. For paid sessions, we hold your slot and share the payment details personally when we confirm."}
         </p>
       </aside>
     </div>

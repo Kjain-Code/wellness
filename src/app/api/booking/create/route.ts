@@ -49,6 +49,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ confirmed: true });
   }
 
+  // Online payment not live yet: hold the slot as a request and confirm personally.
+  if (!site.paymentsLive) {
+    await createBooking({ ...base, status: "requested" });
+    await notify(base, "New session request", "requested");
+    return NextResponse.json({ requested: true });
+  }
+
   const { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = process.env;
   if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
     return NextResponse.json(

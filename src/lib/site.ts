@@ -31,6 +31,11 @@ export const site = {
     firstName: "Vidhanika",
     title: "Founder & Counselling Psychologist",
     qualification: "MSc Clinical Psychology",
+    /** Degrees shown on the About page (confirmed by the client). RCI registration is in progress — add it here once issued. */
+    education: [
+      { degree: "MSc Clinical Psychology", place: "CHRIST (Deemed to be University), Delhi NCR", year: "2026" },
+      { degree: "BSc (Hons) Psychology", place: "CHRIST University", year: "2024" },
+    ],
     shortBio:
       "A practising counselling psychologist with expertise in psychological assessment, stress management and therapeutic intervention — bringing modern clinical psychology together with the Bhagavad Gita, Ayurvedic daily rhythm and Indian lived realities.",
     photo: "/images/vidhanika-sishir-srivastava.jpg",
@@ -79,6 +84,22 @@ export const site = {
   gstEnabled: false,
   gstRate: 0.18,
   offlineComingSoon: true,
+  /**
+   * Online payment switch. Razorpay waits for the company bank account, so while this is false
+   * paid sessions are taken as requests (slot held, confirmed personally on WhatsApp/email).
+   * Set to true once the live Razorpay keys are added to the environment variables.
+   */
+  paymentsLive: false,
+  booking: {
+    /** Sessions are held on Google Meet; the link is sent before each session. */
+    videoPlatform: "Google Meet",
+    /** How far ahead clients can book, in calendar days. */
+    daysAhead: 14,
+    /** Minimum notice before a session, in hours. */
+    minNoticeHours: 1,
+    /** Maximum paid sessions (counselling + therapy) per day, per counsellor. Free calls don't count. */
+    maxSessionsPerDay: 3,
+  },
 } as const;
 
 export type SessionId = "free-call" | "counseling" | "counseling-student" | "therapy";

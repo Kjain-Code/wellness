@@ -1,4 +1,4 @@
-import { schedule, getSession } from "./site";
+import { schedule, getSession, site } from "./site";
 
 /** Returns YYYY-MM-DD for a date as seen in India. */
 export function istDateString(d = new Date()) {
@@ -50,7 +50,9 @@ export function slotsFor(date: string, sessionId: string): string[] {
   const endMin = window.end * 60;
   const today = istDateString();
   if (date < today) return [];
-  const nowCutoff = date === today ? istNowMinutes() + 60 : -1; // at least 1 hour notice
+  const last = istDateString(new Date(Date.now() + (site.booking.daysAhead - 1) * 86400000));
+  if (date > last) return []; // beyond the booking window
+  const nowCutoff = date === today ? istNowMinutes() + site.booking.minNoticeHours * 60 : -1; // minimum notice
 
   const out: string[] = [];
   for (let t = startMin; t + session.minutes <= endMin; t += step) {
@@ -59,11 +61,11 @@ export function slotsFor(date: string, sessionId: string): string[] {
   return out;
 }
 
-/** Next N bookable dates (skips closed days). */
-export function upcomingDates(count = 14) {
+/** Bookable dates from today up to `daysAhead` calendar days ahead (skips closed days). */
+export function upcomingDates(daysAhead: number = site.booking.daysAhead) {
   const out: string[] = [];
   const base = new Date();
-  for (let i = 0; out.length < count && i < 40; i++) {
+  for (let i = 0; i < daysAhead; i++) {
     const d = new Date(base.getTime() + i * 86400000);
     const s = istDateString(d);
     if (schedule[dayOfWeek(s)]) out.push(s);

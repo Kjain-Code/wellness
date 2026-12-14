@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { InView } from "@/components/three/InView";
+import { SceneBoundary, hasWebGL } from "@/components/three/SceneBoundary";
+import { BreathFallback } from "@/components/three/Fallbacks";
 import type { BreathState } from "@/components/three/BreathScene";
 import { Eyebrow, SplitReveal } from "@/components/ui/SplitReveal";
 import { MotifField } from "@/components/ui/Motif";
@@ -101,7 +103,17 @@ export function BreathWithTurtle() {
         </div>
 
         <div className="relative aspect-square w-full max-w-[640px] justify-self-center">
-          <InView className="absolute inset-0">{(visible) => <BreathScene breath={breath} active={visible} />}</InView>
+          <InView className="absolute inset-0">
+            {(visible) =>
+              hasWebGL() ? (
+                <SceneBoundary fallback={<BreathFallback breath={breath} />}>
+                  <BreathScene breath={breath} active={visible} />
+                </SceneBoundary>
+              ) : (
+                <BreathFallback breath={breath} />
+              )
+            }
+          </InView>
           <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center" aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.div key={running ? phase.key : done ? "done" : "idle"} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5 }}>

@@ -16,7 +16,7 @@ const byId = (id: string) => p.certificates.find((c) => c.id === id)!;
 const categoryLabel = (c: CertificateCategory) => certificateCategories.find((x) => x.id === c)?.label ?? "";
 
 const qualifications = [
-  { icon: GraduationCap, title: p.qualification, text: "CHRIST (Deemed to be University), Delhi NCR" },
+  ...p.education.map((e) => ({ icon: GraduationCap, title: e.degree, text: `${e.place} · ${e.year}` })),
   { icon: ShieldCheck, title: "Practising Counselling Psychologist", text: "Assessment, stress management, therapeutic intervention" },
   { icon: Stethoscope, title: "Clinical exposure in Lucknow", text: "KGMU · Nur Manzil Psychiatric Centre" },
   { icon: Languages, title: "English & Hindi", text: "Sessions in the language you think and feel in" },

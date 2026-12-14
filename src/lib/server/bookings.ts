@@ -1,6 +1,6 @@
 import "server-only";
 import { MongoClient, type Collection } from "mongodb";
-import { getSession } from "@/lib/site";
+import { getSession, site } from "@/lib/site";
 
 export type Booking = {
   _id?: string;
@@ -14,7 +14,7 @@ export type Booking = {
   mode: "online" | "in-person";
   note?: string;
   amount: number; // paise, incl. GST
-  status: "pending" | "confirmed";
+  status: "pending" | "confirmed" | "requested"; // requested = paid session taken before online payment is live
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   createdAt: Date;
@@ -41,7 +41,7 @@ const toMin = (t: string) => {
   return h * 60 + m;
 };
 
-/** Confirmed bookings, plus pending ones younger than 15 minutes (slot hold during payment). */
+/** Confirmed and requested bookings, plus pending ones younger than 15 minutes (slot hold during payment). */
 async function activeOn(date: string): Promise<Booking[]> {
   const holdSince = new Date(Date.now() - 15 * 60 * 1000);
   const col = await collection();
@@ -49,21 +49,24 @@ async function activeOn(date: string): Promise<Booking[]> {
     return col
       .find({
         date,
-        $or: [{ status: "confirmed" }, { status: "pending", createdAt: { $gte: holdSince } }],
+        $or: [{ status: { $in: ["confirmed", "requested"] } }, { status: "pending", createdAt: { $gte: holdSince } }],
       })
       .toArray() as Promise<Booking[]>;
   }
   return memory.filter(
-    (b) => b.date === date && (b.status === "confirmed" || b.createdAt >= holdSince),
+    (b) => b.date === date && (b.status !== "pending" || b.createdAt >= holdSince),
   );
 }
 
-export async function isFree(date: string, time: string, sessionId: string) {
+const isPaid = (sessionId: string) => (getSession(sessionId)?.fee ?? 0) > 0;
+
+function slotOpen(taken: Booking[], time: string, sessionId: string) {
   const s = getSession(sessionId);
   if (!s) return false;
+  // Daily cap on paid sessions per counsellor (free calls don't count).
+  if (s.fee > 0 && taken.filter((b) => isPaid(b.sessionId)).length >= site.booking.maxSessionsPerDay) return false;
   const start = toMin(time);
   const end = start + s.minutes + 10; // 10 min buffer between sessions
-  const taken = await activeOn(date);
   return !taken.some((b) => {
     const bs = toMin(b.time);
     const be = bs + b.minutes + 10;
@@ -71,10 +74,13 @@ export async function isFree(date: string, time: string, sessionId: string) {
   });
 }
 
+export async function isFree(date: string, time: string, sessionId: string) {
+  return slotOpen(await activeOn(date), time, sessionId);
+}
+
 export async function filterFree(date: string, times: string[], sessionId: string) {
-  const out: string[] = [];
-  for (const t of times) if (await isFree(date, t, sessionId)) out.push(t);
-  return out;
+  const taken = await activeOn(date);
+  return times.filter((t) => slotOpen(taken, t, sessionId));
 }
 
 export async function createBooking(b: Omit<Booking, "_id" | "createdAt">) {

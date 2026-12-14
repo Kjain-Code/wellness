@@ -7,6 +7,8 @@ import { MousePointerClick } from "lucide-react";
 import clsx from "clsx";
 import { journals } from "@/lib/site";
 import { InView } from "@/components/three/InView";
+import { SceneBoundary, hasWebGL } from "@/components/three/SceneBoundary";
+import { JournalsFallback } from "@/components/three/Fallbacks";
 import { Eyebrow, SplitReveal } from "@/components/ui/SplitReveal";
 import { NewsletterForm } from "@/components/ui/Forms";
 
@@ -37,7 +39,18 @@ export function JournalsShowcase({ heading = true }: { heading?: boolean }) {
 
         <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
           <div className="relative h-[420px] sm:h-[520px]">
-            <InView className="absolute inset-0">{(visible) => <JournalsScene active={visible} selected={sel} onSelect={setSel} />}</InView>
+            <InView className="absolute inset-0">
+              {(visible) => {
+                const fallback = <JournalsFallback selected={sel} onSelect={setSel} />;
+                return hasWebGL() ? (
+                  <SceneBoundary fallback={fallback}>
+                    <JournalsScene active={visible} selected={sel} onSelect={setSel} />
+                  </SceneBoundary>
+                ) : (
+                  fallback
+                );
+              }}
+            </InView>
             <p className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-text-subtle">
               <MousePointerClick size={14} /> tap a journal
             </p>

@@ -26,7 +26,11 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         q: "Are sessions online or in person?",
-        a: "All sessions are currently held online over private video, in English or Hindi. In-person sessions in Lucknow are coming soon — join the newsletter to hear first.",
+        a: "All sessions are currently held online on Google Meet, in English or Hindi. We send your Meet link before the session — no app or account is needed beyond a browser or the Meet app. In-person sessions in Lucknow are coming soon — join the newsletter to hear first.",
+      },
+      {
+        q: "How far ahead can I book?",
+        a: "You can book any open slot in the next two weeks, up to one hour before it starts. If you can't find a time that suits you, message us on WhatsApp and we'll try to help.",
       },
       {
         q: "Is what I share confidential?",
