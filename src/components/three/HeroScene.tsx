@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float, Sparkles } from "@react-three/drei";
+import { Environment, Lightformer, Sparkles } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { Turtle } from "./Turtle";
@@ -305,9 +305,20 @@ function Bokeh({ count }: { count: number }) {
 }
 
 /* ── A small school of fish drifting through the mid-ground ── */
+/** A few fish, each cruising on its own lane at its own depth and pace — spread out, never one clump. */
 function FishSchool({ count }: { count: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
-  const [seeds] = useState(() => Array.from({ length: count }, () => ({ a: Math.random() * 6.28, r: 0.4 + Math.random() * 0.9, y: (Math.random() - 0.5) * 0.9, s: 0.7 + Math.random() * 0.6 })));
+  const [seeds] = useState(() =>
+    Array.from({ length: count }, (_, i) => ({
+      dir: i % 2 === 0 ? 1 : -1, // alternate directions
+      y: -1.6 + (i / Math.max(1, count - 1)) * 4.2 + (Math.random() - 0.5) * 0.5, // spread top to bottom
+      z: -5 - Math.random() * 6, // spread in depth
+      speed: 0.35 + Math.random() * 0.45,
+      offset: Math.random() * 24,
+      bob: Math.random() * 6.28,
+      s: 0.75 + Math.random() * 0.6,
+    })),
+  );
   const geo = useMemo(() => {
     // slim, fish-like spindle with a small tail fin
     const body = new THREE.SphereGeometry(1, 10, 6);
@@ -322,15 +333,12 @@ function FishSchool({ count }: { count: number }) {
   useFrame(({ clock }) => {
     const m = ref.current;
     if (!m) return;
-    const t = clock.elapsedTime * 0.35;
-    const cx = 3.1 + Math.sin(t * 0.6) * 2.1; // stays right of the headline
-    const cy = 1.4 + Math.sin(t * 0.9) * 0.6;
-    const cz = -8.5 + Math.cos(t * 0.6) * 1.5;
-    const dir = Math.cos(t * 0.6) >= 0 ? 0 : Math.PI;
+    const t = clock.elapsedTime;
     seeds.forEach((f, i) => {
-      const w = t * 2 + f.a;
-      tmp.position.set(cx + Math.cos(w) * f.r * 1.6, cy + f.y + Math.sin(w * 1.3) * 0.15, cz + Math.sin(w) * f.r);
-      tmp.rotation.set(0, dir, Math.sin(clock.elapsedTime * 6 + f.a) * 0.15);
+      // swim across a 26-unit lane, wrap around off-screen
+      const x = ((((t * f.speed + f.offset) % 26) + 26) % 26) - 13;
+      tmp.position.set(x * f.dir, f.y + Math.sin(t * 0.6 + f.bob) * 0.18, f.z + Math.sin(t * 0.3 + f.bob) * 0.4);
+      tmp.rotation.set(0, f.dir === 1 ? 0 : Math.PI, Math.sin(t * 6 + f.bob) * 0.12);
       tmp.scale.setScalar(f.s);
       tmp.updateMatrix();
       m.setMatrixAt(i, tmp.matrix);
@@ -364,7 +372,7 @@ function DistantTurtles() {
   return (
     <group ref={group}>
       {items.map((it, i) => (
-        <Turtle key={i} scale={it.s} rotation={[0.1, -Math.PI / 2, 0]} speed={1.3} phase={i * 2} />
+        <Turtle key={i} scale={it.s} rotation={[0.1, -Math.PI / 2, 0]} speed={1.1} phase={i * 2} caustics />
       ))}
     </group>
   );
@@ -373,31 +381,56 @@ function DistantTurtles() {
 function HeroTurtle({ compact }: { compact: boolean }) {
   const ref = useRef<THREE.Group>(null);
   const { pointer } = useThree();
-  const base = useMemo(() => (compact ? new THREE.Vector3(0.1, 2.15, -1.6) : new THREE.Vector3(2.45, 0.35, -0.6)), [compact]);
+  const base = useMemo(() => (compact ? new THREE.Vector3(0.1, 2.15, -1.6) : new THREE.Vector3(2.3, 0.3, -0.6)), [compact]);
   const target = useMemo(() => new THREE.Vector3(), []);
+  const prev = useMemo(() => new THREE.Vector3(), []);
+  const vel = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     const g = ref.current;
     if (!g) return;
+    const t = clock.elapsedTime;
     const p = heroScroll.progress;
-    // pointer-follow lean + scroll-driven swim up and towards the camera
-    const tx = base.x + pointer.x * (compact ? 0.15 : 0.45) - p * (compact ? 0.3 : 1.4);
-    const ty = base.y + pointer.y * 0.3 + p * (compact ? 1.6 : 2.4);
-    const tz = base.z + p * 2;
-    g.position.lerp(target.set(tx, ty, tz), 1 - Math.pow(0.02, dt));
-    const ry = (compact ? -1.2 : -0.95) + pointer.x * 0.35 - p * 0.4;
-    const rx = 0.25 - pointer.y * 0.25 - p * 0.5;
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, ry, 3, dt);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, rx, 3, dt);
-    g.rotation.z = THREE.MathUtils.damp(g.rotation.z, -pointer.x * 0.2, 3, dt);
+    const k = compact ? 0.35 : 1;
+    // a slow, wandering swim path (stays clear of the headline on desktop)
+    const wx = (Math.sin(t * 0.16) * 0.42 + Math.sin(t * 0.07 + 1.3) * 0.22) * k;
+    const wy = (Math.sin(t * 0.23 + 0.6) * 0.26 + Math.sin(t * 0.11) * 0.12) * k;
+    const wz = Math.sin(t * 0.13 + 2) * 0.55 * k;
+    const tx = base.x + wx + pointer.x * (compact ? 0.12 : 0.35) - p * (compact ? 0.3 : 1.4);
+    const ty = base.y + wy + pointer.y * 0.25 + p * (compact ? 1.6 : 2.4);
+    const tz = base.z + wz + p * 2;
+    g.position.lerp(target.set(tx, ty, tz), 1 - Math.pow(0.03, dt));
+
+    // heading, pitch and banking follow the actual motion — the turtle leans into its turns
+    if (prev.lengthSq() === 0) prev.copy(g.position);
+    if (dt > 0) vel.subVectors(g.position, prev).divideScalar(Math.max(dt, 1e-3));
+    prev.copy(g.position);
+    const vx = THREE.MathUtils.clamp(vel.x, -1.2, 1.2);
+    const vy = THREE.MathUtils.clamp(vel.y, -1.2, 1.2);
+    const ry = (compact ? -1.2 : -0.95) + pointer.x * 0.3 - p * 0.4 - vx * 0.55;
+    const rx = 0.22 - pointer.y * 0.2 - p * 0.5 - vy * 0.6;
+    const rz = -pointer.x * 0.15 + vx * 0.45;
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, ry, 2.5, dt);
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, rx, 2.5, dt);
+    g.rotation.z = THREE.MathUtils.damp(g.rotation.z, rz, 2.5, dt);
   });
 
   return (
     <group ref={ref} position={base.toArray()} scale={compact ? 0.5 : 0.86}>
-      <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.6}>
-        <Turtle speed={0.9} />
-      </Float>
+      <Turtle speed={0.85} caustics />
     </group>
+  );
+}
+
+/** Soft studio-free reflections for the wet shell: light from the surface above, peach glow behind, deep blue below. */
+function WaterLight() {
+  return (
+    <Environment resolution={128} frames={1}>
+      <Lightformer form="rect" intensity={3.2} color="#fff0d8" position={[0, 6, 1]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 6, 1]} />
+      <Lightformer form="rect" intensity={2} color="#f2b896" position={[-5, 1, -4]} rotation={[0, Math.PI / 3, 0]} scale={[6, 3, 1]} />
+      <Lightformer form="ring" intensity={1.2} color="#8fa6ff" position={[4, 0, 4]} scale={3} />
+      <Lightformer form="rect" intensity={0.6} color="#1b2552" position={[0, -5, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[12, 12, 1]} />
+    </Environment>
   );
 }
 
@@ -494,7 +527,8 @@ export default function HeroScene({
       <Seagrass count={compact ? 60 : 140} zRange={[-7, -15]} xSpread={30} scale={[0.7, 1.6]} base="#0f1631" tip="#3f5a5a" />
       <Seagrass count={compact ? 18 : 46} zRange={[-1.5, -5]} xSpread={14} scale={[0.9, 1.9]} base="#0b1028" tip="#4b6a58" avoidLeft={!compact} />
       {!compact && <DistantTurtles />}
-      <FishSchool count={compact ? 14 : 28} />
+      <FishSchool count={compact ? 5 : 9} />
+      <WaterLight />
       <HeroTurtle compact={compact} />
       <Sparkles count={compact ? 60 : 130} scale={[16, 9, 8]} size={2.4} speed={0.22} opacity={0.65} color="#f5ecdf" />
       <Sparkles count={compact ? 12 : 26} scale={[14, 8, 6]} size={5} speed={0.14} opacity={0.45} color="#e08a63" />

@@ -15,7 +15,7 @@ export default function Page() {
       updated="December 2026"
       sections={[
         { h: "Our services", p: ["Dincharyaa offers online counselling and therapy with a qualified counselling psychologist, a free introductory call, guided journals and mental fitness programmes. Sessions are held over video by appointment, in English or Hindi."] },
-        { h: "Not an emergency service", p: ["Our services are not suitable for emergencies or crisis situations. If you are at risk of harming yourself or others, please call Tele-MANAS on 14416 (free, 24×7), call 112, or go to your nearest hospital."] },
+        { h: "Not an emergency service", p: ["Our services are not suitable for emergencies or crisis situations. If you need urgent support, please call Tele-MANAS on 14416 (free, 24×7), call 112, or go to your nearest hospital."] },
         {
           h: "Bookings and payment",
           p: [

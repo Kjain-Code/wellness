@@ -105,7 +105,7 @@ export function Footer() {
         <div className="mt-14 flex flex-col gap-4 rounded-3xl border border-terracotta/30 bg-terracotta/10 p-5 sm:flex-row sm:items-center sm:p-6">
           <LifeBuoy size={26} aria-hidden className="shrink-0 text-peach" />
           <p className="text-[14.5px] leading-relaxed text-text-inverse-muted">
-            <strong className="font-semibold text-sand">Not for emergencies.</strong> If you are in crisis or thinking about harming yourself, call{" "}
+            <strong className="font-semibold text-sand">Not for emergencies.</strong> If you need urgent support, please call{" "}
             <a href="tel:14416" className="font-semibold text-peach underline underline-offset-4">
               Tele-MANAS 14416
             </a>{" "}

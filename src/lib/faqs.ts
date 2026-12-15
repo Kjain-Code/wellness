@@ -42,7 +42,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         q: "Is this for emergencies?",
-        a: "No. If you are in crisis or thinking about harming yourself, please call Tele-MANAS on 14416 (free, 24×7) or go to your nearest hospital right away.",
+        a: "No. If you need urgent support, please call Tele-MANAS on 14416 (free, 24×7) or visit your nearest hospital. You don't have to go through it alone.",
       },
     ],
   },
