@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, type ThreeElements } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeElements } from "@react-three/fiber";
 import * as THREE from "three";
-import { carapaceMaps, scaleMaps, scuteAt, tiled } from "./turtleTextures";
+import { cuteHeadMaps, cuteShellMaps, headPatchAt, irisTexture, scaleMaps, scuteAt, tiled } from "./turtleTextures";
 
 type Props = ThreeElements["group"] & {
   /** swim-cycle speed multiplier */
@@ -13,6 +13,8 @@ type Props = ThreeElements["group"] & {
   phase?: number;
   /** animated underwater light (caustics) dancing over the shell and skin */
   caustics?: boolean;
+  /** turn the head and eyes towards the visitor's cursor */
+  lookAtPointer?: boolean;
 };
 
 /* ------------------------------------------------------------------ */
@@ -21,7 +23,7 @@ type Props = ThreeElements["group"] & {
 
 const L = 1.32; // carapace half-length
 const W = 1.06; // carapace half-width
-const H = 0.5; // carapace height
+const H = 0.72; // carapace height — a tall, rounded dome
 /** Heart-shaped outline: broad shoulders, tapering towards the tail. */
 const widthAt = (b: number) => 1 + 0.1 * b - 0.07 * b * b;
 const smooth = (e0: number, e1: number, x: number) => {
@@ -100,12 +102,12 @@ function carapaceGeometry() {
       let y: number;
       if (ring.y === undefined) {
         const r = ring.r;
-        y = H * Math.pow(Math.max(0, 1 - Math.pow(r, 2.3)), 0.55) * (1 + 0.07 * b);
+        y = H * Math.pow(Math.max(0, 1 - Math.pow(r, 2.0)), 0.62) * (1 + 0.05 * b);
         // seams sink between the scutes; fade out at the very rim
         const s = scuteAt(a, b);
         y -= 0.024 * (1 - smooth(0, 0.05, s.border)) * smooth(1.0, 0.93, r);
         // each scute swells very slightly
-        y += 0.008 * smooth(0.02, 0.12, s.border) * smooth(1.0, 0.9, r);
+        y += 0.03 * smooth(0.02, 0.16, s.border) * smooth(0.95, 0.7, r); // each scute bulges like a soft pillow
         // marginals flare a touch at the back
         if (r > 0.86 && b < -0.2) y += 0.025 * smooth(0.86, 1, r) * smooth(-0.2, -0.8, b);
       } else y = ring.y;
@@ -135,25 +137,55 @@ function carapaceGeometry() {
 
 let headGeo: THREE.BufferGeometry | null = null;
 
-/** Blunt, slightly hooked sea-turtle head (beak tip at +Z). */
+/** Head dimensions (half-sizes) — big and round, like a baby turtle. */
+const HX = 0.38;
+const HY = 0.34;
+const HZ = 0.4;
+
+/** Round, chubby-cheeked head (face towards +Z) with softly raised patches on the crown. */
 function headGeometry() {
   if (headGeo) return headGeo;
-  const g = new THREE.SphereGeometry(1, 56, 40);
-  g.rotateX(Math.PI / 2); // poles to front/back so the scale texture wraps around the face
+  const g = new THREE.SphereGeometry(1, 96, 64);
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i);
-    let y = p.getY(i);
+    const x = p.getX(i);
+    const y = p.getY(i);
     const z = p.getZ(i);
-    const f = smooth(-0.2, 1, z); // 0 at the back, 1 at the beak
-    x *= 0.23 * (1 - 0.38 * f * f);
-    y *= 0.2 * (y > 0 ? 1 - 0.2 * f : 1 - 0.32 * f);
-    y -= 0.05 * Math.pow(Math.max(0, z), 5); // hooked beak
-    y += 0.02 * (1 - f); // crown sits a little higher at the back
-    p.setXYZ(i, x, y, z * 0.42);
+    const r = 1 + 0.03 * headPatchAt(x, y, z);
+    let X = x * HX * r;
+    let Y = y * HY * r;
+    let Z = z * HZ * r;
+    if (z > 0) Z *= 1 - 0.1 * z * z; // softer, rounder snout
+    X *= 1 + 0.08 * smooth(0, 0.6, -y) * smooth(0, 0.8, z); // chubby cheeks
+    if (y < 0) Y *= 0.9; // slightly flatter chin
+    p.setXYZ(i, X, Y, Z);
   }
   g.computeVertexNormals();
   headGeo = g;
+  return g;
+}
+
+/** Where a face feature sits: a direction on the unit sphere, mapped through the head shape. */
+function onHead(dx: number, dy: number, dz: number, inset = 1): [number, number, number] {
+  const l = Math.hypot(dx, dy, dz);
+  const x = dx / l;
+  const y = dy / l;
+  const z = dz / l;
+  return [x * HX * inset, y * HY * inset, z * HZ * (1 - 0.1 * z * z) * inset];
+}
+
+let irisGeo: THREE.BufferGeometry | null = null;
+
+/** A spherical cap that hugs the front of the eyeball, with flat (planar) UVs for the iris texture. */
+function irisGeometry(radius: number, cap: number) {
+  if (irisGeo) return irisGeo;
+  const g = new THREE.SphereGeometry(radius, 40, 12, 0, Math.PI * 2, 0, cap);
+  g.rotateX(Math.PI / 2); // cap now points to +Z
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const uv = g.attributes.uv as THREE.BufferAttribute;
+  const R = radius * Math.sin(cap);
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * R) + 0.5, p.getY(i) / (2 * R) + 0.5);
+  irisGeo = g;
   return g;
 }
 
@@ -168,16 +200,16 @@ type FlipperShape = {
 };
 
 const FRONT: FlipperShape = {
-  span: 1.45,
+  span: 1.02,
   chord: 0.6,
-  thick: 0.13,
-  chordAt: (t) => (0.55 + 0.6 * Math.sin(Math.PI * Math.pow(t, 0.8))) * (1 - 0.85 * Math.pow(t, 3.5)),
-  sweepAt: (t) => 0.06 * t - 0.36 * Math.pow(t, 1.7),
+  thick: 0.17,
+  chordAt: (t) => (0.62 + 0.5 * Math.sin(Math.PI * Math.pow(t, 0.8))) * (1 - 0.6 * Math.pow(t, 4)),
+  sweepAt: (t) => 0.05 * t - 0.3 * Math.pow(t, 1.7),
 };
 const REAR: FlipperShape = {
-  span: 0.66,
-  chord: 0.44,
-  thick: 0.08,
+  span: 0.55,
+  chord: 0.46,
+  thick: 0.1,
   chordAt: (t) => (0.7 + 0.5 * Math.sin(Math.PI * t)) * (1 - 0.85 * Math.pow(t, 4)),
   sweepAt: (t) => -0.12 * t,
 };
@@ -198,7 +230,7 @@ function makeFlipper(shape: FlipperShape, side: 1 | -1) {
     const cx = shape.span * t;
     const cz = shape.span * shape.sweepAt(t);
     const c = shape.chord * shape.chordAt(t);
-    const th = shape.thick * (1 - 0.72 * t) * (1 - Math.pow(t, 6));
+    const th = shape.thick * (1 - 0.6 * t) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 8)));
     for (let j = 0; j <= NA; j++) {
       const a = (j / NA) * Math.PI * 2;
       const zc = c * (0.5 * Math.cos(a) - 0.3);
@@ -265,12 +297,11 @@ function makeFlipper(shape: FlipperShape, side: 1 | -1) {
 /* ------------------------------------------------------------------ */
 
 /**
- * A procedural green sea turtle: domed tortoiseshell carapace with real scute
- * grooves, scaly head and flippers, and a "flying" swim stroke — the front
- * flippers sweep down and back, flex at the wrist and feather on the way up.
- * Faces +Z.
+ * Dincharyaa's turtle — a soft, animated-film style baby sea turtle: big round head,
+ * large glossy eyes that blink and follow the cursor, rosy cheeks and a little smile,
+ * a rounded olive shell, and a natural "flying" swim stroke. Faces +Z.
  */
-export function Turtle({ speed = 1, breath, phase = 0, caustics = false, ...props }: Props) {
+export function Turtle({ speed = 1, breath, phase = 0, caustics = false, lookAtPointer = false, ...props }: Props) {
   const fl = useRef<THREE.Group>(null);
   const fr = useRef<THREE.Group>(null);
   const bl = useRef<THREE.Group>(null);
@@ -278,67 +309,68 @@ export function Turtle({ speed = 1, breath, phase = 0, caustics = false, ...prop
   const head = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const shell = useRef<THREE.Group>(null);
+  const lids = useRef<(THREE.Group | null)[]>([]);
+  const eyes = useRef<(THREE.Group | null)[]>([]);
+  const blink = useRef({ next: 2 + phase, t: -1 });
+  const { pointer } = useThree();
 
   const flippers = useMemo(
     () => ({ fl: makeFlipper(FRONT, 1), fr: makeFlipper(FRONT, -1), bl: makeFlipper(REAR, 1), br: makeFlipper(REAR, -1) }),
     [],
   );
-  const geo = useMemo(() => ({ carapace: carapaceGeometry(), head: headGeometry() }), []);
+  const geo = useMemo(() => ({ carapace: carapaceGeometry(), head: headGeometry(), iris: irisGeometry(0.1415, 0.82) }), []);
 
   const mats = useMemo(() => {
-    const shellMaps = carapaceMaps();
-    const scales = scaleMaps();
+    const skinNormal = tiled(scaleMaps(), 6, 2.6).normalMap;
+    const skin = () =>
+      new THREE.MeshPhysicalMaterial({
+        color: "#8da253",
+        normalMap: skinNormal,
+        normalScale: new THREE.Vector2(0.18, 0.18),
+        roughness: 0.6,
+        sheen: 0.25,
+        sheenColor: new THREE.Color("#e8e2b8"),
+        sheenRoughness: 0.5,
+      });
     const shellMat = new THREE.MeshPhysicalMaterial({
-      ...shellMaps,
-      normalScale: new THREE.Vector2(1.1, 1.1),
-      roughness: 0.95,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.22,
-      envMapIntensity: 1.1,
+      ...cuteShellMaps(),
+      normalScale: new THREE.Vector2(0.9, 0.9),
+      roughness: 0.5,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.45,
+      sheen: 0.25,
+      sheenColor: new THREE.Color("#f2e6b0"),
     });
     const headMat = new THREE.MeshPhysicalMaterial({
-      ...tiled(scales, 4.5, 3),
-      color: "#d6c9ae",
-      roughness: 0.55,
-      clearcoat: 0.4,
-      clearcoatRoughness: 0.35,
-      sheen: 0.35,
-      sheenColor: new THREE.Color("#f2d6b0"),
-      sheenRoughness: 0.6,
-    });
-    const flipperMat = new THREE.MeshPhysicalMaterial({
-      ...tiled(scales, 6, 2.6),
-      color: "#d6c9ae",
-      roughness: 0.55,
-      clearcoat: 0.4,
-      clearcoatRoughness: 0.35,
-      sheen: 0.35,
-      sheenColor: new THREE.Color("#f2d6b0"),
-      sheenRoughness: 0.6,
-    });
-    const neckScales = tiled(scales, 12, 6);
-    const neckMat = new THREE.MeshPhysicalMaterial({
-      color: "#b3a584",
-      normalMap: neckScales.normalMap,
+      ...cuteHeadMaps(),
       normalScale: new THREE.Vector2(0.6, 0.6),
-      roughness: 0.6,
-      clearcoat: 0.25,
-      clearcoatRoughness: 0.5,
+      roughness: 0.58,
+      sheen: 0.55,
+      sheenColor: new THREE.Color("#fff3c8"),
+      sheenRoughness: 0.45,
+      clearcoat: 0.08,
     });
+    const flipperMat = skin();
+    const neckMat = skin();
+    neckMat.color.set("#b4c47a");
+    const lidMat = skin();
+    lidMat.color.set("#a8bb6c");
     if (caustics) {
-      addCaustics(shellMat, 0.55);
-      addCaustics(headMat, 0.45);
-      addCaustics(flipperMat, 0.45);
-      addCaustics(neckMat, 0.35);
+      addCaustics(shellMat, 0.3);
+      addCaustics(headMat, 0.22);
+      addCaustics(flipperMat, 0.25);
+      addCaustics(neckMat, 0.2);
     }
     return {
       shell: shellMat,
       head: headMat,
       flipper: flipperMat,
       neck: neckMat,
-      plastron: new THREE.MeshStandardMaterial({ color: "#a8966c", roughness: 0.75 }),
-      eye: new THREE.MeshPhysicalMaterial({ color: "#0b0d14", roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 }),
-      iris: new THREE.MeshStandardMaterial({ color: "#5a3a1c", roughness: 0.3 }),
+      lid: lidMat,
+      plastron: new THREE.MeshStandardMaterial({ color: "#e6d89a", roughness: 0.6 }),
+      sclera: new THREE.MeshPhysicalMaterial({ color: "#fbf7ee", roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
+      iris: new THREE.MeshPhysicalMaterial({ map: irisTexture(), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 }),
+      glint: new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
     };
   }, [caustics]);
 
@@ -351,7 +383,10 @@ export function Turtle({ speed = 1, breath, phase = 0, caustics = false, ...prop
     [flippers, mats],
   );
 
-  useFrame(({ clock }) => {
+  const eyePos = useMemo(() => [-1, 1].map((s) => onHead(s * 0.42, 0.2, 0.9, 0.76)), []);
+  const facePos = useMemo(() => ({ x: 0, y: 0.04, z: 0.3 }), []);
+
+  useFrame(({ clock }, dt) => {
     const time = clock.elapsedTime;
     causticTime.value = time;
     // one stroke every ~2.4 s at speed 1; the downstroke is quicker than the recovery
@@ -360,15 +395,15 @@ export function Turtle({ speed = 1, breath, phase = 0, caustics = false, ...prop
     const up = Math.sin(ph); // +1 flippers high, −1 low
     const vel = Math.cos(ph); // < 0 while sweeping down
 
-    // front flippers: big flight stroke + sweep, wrist flex lags behind, feathering on recovery
+    // front flippers: flight stroke + sweep, wrist flex lags behind, feathering on recovery
     const lift = 0.05 + 0.55 * up;
     const sweep = 0.12 + 0.32 * -Math.sin(ph - 0.9);
     if (fl.current && fr.current) {
       fl.current.rotation.set(0, sweep, lift);
       fr.current.rotation.set(0, -sweep, -lift);
     }
-    const bend = -0.5 * vel;
-    const twist = 0.45 * vel - 0.1;
+    const bend = -0.45 * vel;
+    const twist = 0.4 * vel - 0.1;
     flippers.fl.deform(bend, twist);
     flippers.fr.deform(bend, twist);
 
@@ -382,16 +417,44 @@ export function Turtle({ speed = 1, breath, phase = 0, caustics = false, ...prop
     flippers.bl.deform(rb, 0.15 * Math.sin(ph + 0.4));
     flippers.br.deform(rb, 0.15 * Math.sin(ph + 0.4));
 
-    // the body surges on each downstroke; the head stays steady
+    // the body surges on each downstroke
     if (body.current) {
       body.current.position.y = -0.045 * vel;
       body.current.rotation.x = 0.035 * up;
       body.current.position.z = 0.03 * -vel;
     }
+
+    // head: steady, curious, looking towards the cursor
+    const px = lookAtPointer ? pointer.x : 0;
+    const py = lookAtPointer ? pointer.y : 0;
     if (head.current) {
-      head.current.rotation.x = -0.03 * up - 0.04 + Math.sin(time * 0.6 + phase) * 0.05;
-      head.current.rotation.y = Math.sin(time * 0.35 + phase) * 0.22;
+      const ry = Math.sin(time * 0.35 + phase) * 0.16 + px * 0.45 + (lookAtPointer ? 0.5 : 0); // turn the face towards the viewer
+      const rx = -0.03 * up - 0.06 + Math.sin(time * 0.6 + phase) * 0.04 - py * 0.25;
+      head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, ry, 4, dt);
+      head.current.rotation.x = THREE.MathUtils.damp(head.current.rotation.x, rx, 4, dt);
     }
+    eyes.current.forEach((e) => {
+      if (!e) return;
+      e.rotation.y = THREE.MathUtils.damp(e.rotation.y, px * 0.25, 6, dt);
+      e.rotation.x = THREE.MathUtils.damp(e.rotation.x, -py * 0.2, 6, dt);
+    });
+
+    // blinking every few seconds (sometimes a double blink)
+    const bk = blink.current;
+    if (bk.t < 0 && time > bk.next) bk.t = 0;
+    let close = 0;
+    if (bk.t >= 0) {
+      bk.t += dt;
+      close = Math.sin(Math.min(1, bk.t / 0.18) * Math.PI);
+      if (bk.t >= 0.18) {
+        bk.t = -1;
+        bk.next = time + (Math.random() < 0.2 ? 0.25 : 2.5 + Math.random() * 3);
+      }
+    }
+    lids.current.forEach((l) => {
+      if (l) l.rotation.x = -0.35 + close * 1.45;
+    });
+
     if (shell.current && breath) {
       const b = breath.current ?? 0;
       shell.current.scale.set(1 + b * 0.08, 1 + b * 0.22, 1 + b * 0.05);
@@ -415,25 +478,46 @@ export function Turtle({ speed = 1, breath, phase = 0, caustics = false, ...prop
         </mesh>
 
         {/* neck + head */}
-        <mesh material={mats.neck} position={[0, -0.04, 1.12]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.17, 0.24, 0.5, 28, 1, true]} />
+        <mesh material={mats.neck} position={[0, -0.02, 1.12]} rotation={[Math.PI / 2 - 0.15, 0, 0]}>
+          <cylinderGeometry args={[0.22, 0.26, 0.42, 28, 1, true]} />
         </mesh>
-        <group ref={head} position={[0, -0.05, 1.3]}>
-          <mesh geometry={geo.head} material={mats.head} position={[0, 0, 0.24]} />
-          {[-1, 1].map((s) => (
-            <group key={s} position={[s * 0.155, 0.055, 0.36]} rotation={[0, s * 0.6, 0]}>
-              <mesh material={mats.eye} scale={0.045}>
-                <sphereGeometry args={[1, 20, 16]} />
-              </mesh>
-              <mesh material={mats.iris} position={[0, 0, 0.026]} scale={[0.025, 0.025, 0.024]}>
-                <sphereGeometry args={[1, 16, 12]} />
-              </mesh>
-              {/* upper lid */}
-              <mesh material={mats.head} position={[0, 0.01, 0]} scale={[0.055, 0.04, 0.055]}>
-                <sphereGeometry args={[1, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.42]} />
-              </mesh>
-            </group>
-          ))}
+        <group ref={head} position={[0, 0.04, 1.28]}>
+          <group position={[facePos.x, facePos.y, facePos.z]}>
+            <mesh geometry={geo.head} material={mats.head} />
+            {eyePos.map((p, i) => {
+              const s = i === 0 ? -1 : 1;
+              return (
+                <group key={s} position={p} rotation={[-0.06, s * 0.3, 0]}>
+                  <group
+                    ref={(el) => {
+                      eyes.current[i] = el;
+                    }}
+                  >
+                    <mesh material={mats.sclera}>
+                      <sphereGeometry args={[0.14, 40, 28]} />
+                    </mesh>
+                    <mesh geometry={geo.iris} material={mats.iris} />
+                    <mesh material={mats.glint} position={[0.042, 0.046, 0.132]}>
+                      <sphereGeometry args={[0.024, 14, 10]} />
+                    </mesh>
+                    <mesh material={mats.glint} position={[-0.036, -0.04, 0.134]}>
+                      <sphereGeometry args={[0.011, 10, 8]} />
+                    </mesh>
+                  </group>
+                  {/* upper eyelid — rests a little over the eye, sweeps down to blink */}
+                  <group
+                    ref={(el) => {
+                      lids.current[i] = el;
+                    }}
+                  >
+                    <mesh material={mats.lid}>
+                      <sphereGeometry args={[0.148, 32, 12, 0, Math.PI * 2, 0, 0.9]} />
+                    </mesh>
+                  </group>
+                </group>
+              );
+            })}
+          </group>
         </group>
 
         {/* front flippers (shoulders tucked under the front of the shell) */}
@@ -457,7 +541,7 @@ export function Turtle({ speed = 1, breath, phase = 0, caustics = false, ...prop
         </group>
 
         {/* tail */}
-        <mesh material={mats.neck} position={[0, -0.07, -1.33]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.09, 0.26, 0.06]}>
+        <mesh material={mats.neck} position={[0, -0.07, -1.33]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.09, 0.22, 0.06]}>
           <coneGeometry args={[1, 1, 14]} />
         </mesh>
       </group>

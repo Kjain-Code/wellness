@@ -417,7 +417,7 @@ function HeroTurtle({ compact }: { compact: boolean }) {
 
   return (
     <group ref={ref} position={base.toArray()} scale={compact ? 0.5 : 0.86}>
-      <Turtle speed={0.85} caustics />
+      <Turtle speed={0.85} caustics lookAtPointer />
     </group>
   );
 }
